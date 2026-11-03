@@ -91,25 +91,23 @@ static void updateRegsInUse(Quad *curr){
     //desmarcar registradores de uso único
     switch(curr->op){
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
-        case OP_LOADARR:
+        case OP_LOADARR: case OP_HDREAD:
             freeReg(curr->arg2);
             freeReg(curr->arg3);
-        break;
+            break;
         case OP_BEQ: case OP_BNE: case OP_BLT: case OP_BGT: case OP_BLE: case OP_BGE:
+        case OP_LCDOUT: case OP_SAVEINST:
             freeReg(curr->arg1); //rs de comparação
-            freeReg(curr->arg2);   //rt de comparação
+            freeReg(curr->arg2); //rt de comparação
             break;
-        case OP_STOREVAR: case OP_OUT:
+        case OP_STOREVAR: case OP_LCDOUTW: case OP_OUT:
             freeReg(curr->arg2);
-            break;
-        case OP_SETBASE:
-            freeReg(curr->arg1);
             break;
         case OP_STOREARR:
             freeReg(curr->arg2); //valor
             freeReg(curr->arg3); //indice
             break;
-        case OP_PARAM: case OP_RETURN:
+        case OP_PARAM: case OP_RETURN: case OP_SETBASE:
             freeReg(curr->arg1); 
             break;
         default: break;
@@ -119,10 +117,19 @@ static void updateRegsInUse(Quad *curr){
     switch(curr->op) {
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
         case OP_LOADVAR: case OP_LOADARR: case OP_LOADIMM:
-        case OP_CALL: case OP_IN:
+        case OP_IN:
+        case OP_HDREAD:
             markReg(curr->arg1);
             break;
-        default: break;
+        case OP_CALL: {
+            Symbol s = curr->arg2.content.s_node;
+            if (s != NULL && s->type != Void) {
+                markReg(curr->arg1);
+            }
+            break;
+        }
+        default: 
+            break;
     }
 }
 
@@ -149,8 +156,8 @@ void generateAssembly(Quad *headGCI){
     int fp = 30;
     int ra = 31;
 
-    emitAsmI(ASM_ADDI, zero, sp, RAM_SIZE-1);
-    emitAsmI(ASM_ADDI, zero, fp, RAM_SIZE-1);
+    emitAsmI(ASM_ADDI, zero, sp, RAM_SIZE-32);
+    emitAsmI(ASM_ADDI, zero, fp, RAM_SIZE-32);
     emitAsmI(ASM_ADDI, sp, sp, -1);
     emitAsmJ(ASM_J, "main");
 
@@ -246,12 +253,6 @@ void generateAssembly(Quad *headGCI){
                 // jal funct
                 emitAsmJ(ASM_JAL, s->name);
 
-                //salvar valor retornado em um registrador
-                if(s->type != Void){
-                    int rt_return = getPhysicalReg(curr->arg1.content.reg_id);
-                    emitAsmR(ASM_ADD, ret, zero, rt_return, 0);
-                }
-                
                 //carregar registradores armazenados
                 if(countSavedRegs > 0){
                     int offset = 0;
@@ -263,6 +264,13 @@ void generateAssembly(Quad *headGCI){
                     }
                     emitAsmI(ASM_ADDI, sp, sp, countSavedRegs);
                 }
+
+                //salvar valor retornado em um registrador
+                if(s->type != Void){
+                    int rt_return = getPhysicalReg(curr->arg1.content.reg_id);
+                    emitAsmR(ASM_ADD, ret, zero, rt_return, 0);
+                }
+                
                 break;
             }
             case OP_ALLOCVAR: {
@@ -476,6 +484,30 @@ void generateAssembly(Quad *headGCI){
                 emitAsmI(ASM_SDMB, rs, zero, 0);
                 break;
             }
+            case OP_SAVECONTEXT:{
+                for(int i=1; i<32; i++){
+                    emitAsmI(ASM_SW, zero, i, RAM_SIZE-i);
+                }
+                break;
+            }
+            case OP_RESTCONTEXT:{
+                for(int i=1; i<32; i++){
+                    emitAsmI(ASM_LW, zero, i, RAM_SIZE-i);
+                }
+                break;
+            }
+            case OP_LCDOUT: {
+                int rs = getPhysicalReg(curr->arg1.content.reg_id);
+                int rt = getPhysicalReg(curr->arg2.content.reg_id);
+                emitAsmI(ASM_OLCD, rs, rt, 0);
+                break;
+            }
+            case OP_LCDOUTW: {
+                int rs = getPhysicalReg(curr->arg1.content.reg_id);
+                int rt = getPhysicalReg(curr->arg2.content.reg_id);
+                emitAsmI(ASM_OLCDW, rs, rt, 0);
+                break;
+            }
             default: break;
         }
         updateRegsInUse(curr);
@@ -509,6 +541,7 @@ static const char* asmOpToString(AsmOp op){
         case ASM_ENDP:  return "endp";
         case ASM_RUNP:  return "runp";
         case ASM_SDMB:  return "sdmb";
+        case ASM_OLCD:  return "olcd";
         default:        return "unknown";
     }
 }
@@ -565,6 +598,10 @@ void printAssembly(FILE *listing){
                         // branch: op rs, rt, offset (Ex: beq $1, $2, 15)
                         fprintf(listing, "%s %s, %s, %s\n", opName, printReg(curr->type.i.rs), printReg(curr->type.i.rt), curr->type.i.label_name);                    
                     } 
+                    else if (curr->op == ASM_OLCD){
+                        fprintf(listing, "%s %s, %s\n", opName, printReg(curr->type.i.rs), printReg(curr->type.i.rt));
+
+                    }
                     else if (curr->op == ASM_HALT) {
                         fprintf(listing, "halt\n");
                     }
@@ -573,7 +610,8 @@ void printAssembly(FILE *listing){
                     }
                     else if (curr->op == ASM_ENDP){
                         fprintf(listing, "endp\n");
-                    } else {
+                    }
+                    else {
                         // imediato: op rt, rs, imm (Ex: addi $1, $0, 5)
                         fprintf(listing, "%s %s, %s, %d\n", opName, printReg(curr->type.i.rt), printReg(curr->type.i.rs), curr->type.i.imm);
                     }

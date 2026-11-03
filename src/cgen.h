@@ -34,7 +34,11 @@ typedef enum {
     OP_HDREAD,
     OP_SAVEINST,
     OP_RUNP,
-    OP_SETBASE
+    OP_SETBASE,
+    OP_SAVECONTEXT,
+    OP_RESTCONTEXT,
+    OP_LCDOUT,
+    OP_LCDOUTW
 } OpKind;
 
 typedef struct {

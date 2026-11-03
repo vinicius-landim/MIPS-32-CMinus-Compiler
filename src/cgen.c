@@ -86,41 +86,44 @@ OpKind opTokenToOpKind(TokenType op){
 
 static const char* opKindToString(OpKind op){
     switch(op){
-        case OP_ADD:        return "ADD";
-        case OP_SUB:        return "SUB";
-        case OP_MUL:        return "MUL";
-        case OP_DIV:        return "DIV";
-        case OP_ASSIGN:     return "ASSIGN";
-        case OP_JUMP:       return "JUMP";
-        case OP_BEQ:        return "BEQ";
-        case OP_BNE:        return "BNE";
-        case OP_BGE:        return "BGE";
-        case OP_BLE:        return "BLE";
-        case OP_BGT:        return "BGT";
-        case OP_BLT:        return "BLT";
-        case OP_FUNC:       return "FUNC";
-        case OP_ENDFUNC:    return "ENDFUNC";
-        case OP_LABEL:      return "LABEL";
-        case OP_PARAM:      return "PARAM";
-        case OP_CALL:       return "CALL";
-        case OP_ARG:        return "ARG";
-        case OP_ARG_ARR:    return "ARGARR";
-        case OP_ALLOCVAR:   return "ALLOCVAR";
-        case OP_ALLOCARR:   return "ALLOCARR";
-        case OP_LOADVAR:    return "LOADVAR";
-        case OP_LOADARR:    return "LOADARR";
-        case OP_LOADIMM:    return "LOADIMM";
-        case OP_STOREVAR:   return "STOREVAR";
-        case OP_STOREARR:   return "STOREARR";
-        case OP_RETURN:     return "RETURN";
-        case OP_IN:         return "INPUT";
-        case OP_OUT:        return "OUTPUT";
-        case OP_HALT:       return "HALT";
-        case OP_HDREAD:     return "HDREAD";
-        case OP_SAVEINST:   return "SAVEINST";
-        case OP_RUNP:       return "RUNP";
-        case OP_SETBASE:    return "SETBASE";
-        default:            return "UNKNOWN";
+        case OP_ADD:         return "ADD";
+        case OP_SUB:         return "SUB";
+        case OP_MUL:         return "MUL";
+        case OP_DIV:         return "DIV";
+        case OP_ASSIGN:      return "ASSIGN";
+        case OP_JUMP:        return "JUMP";
+        case OP_BEQ:         return "BEQ";
+        case OP_BNE:         return "BNE";
+        case OP_BGE:         return "BGE";
+        case OP_BLE:         return "BLE";
+        case OP_BGT:         return "BGT";
+        case OP_BLT:         return "BLT";
+        case OP_FUNC:        return "FUNC";
+        case OP_ENDFUNC:     return "ENDFUNC";
+        case OP_LABEL:       return "LABEL";
+        case OP_PARAM:       return "PARAM";
+        case OP_CALL:        return "CALL";
+        case OP_ARG:         return "ARG";
+        case OP_ARG_ARR:     return "ARGARR";
+        case OP_ALLOCVAR:    return "ALLOCVAR";
+        case OP_ALLOCARR:    return "ALLOCARR";
+        case OP_LOADVAR:     return "LOADVAR";
+        case OP_LOADARR:     return "LOADARR";
+        case OP_LOADIMM:     return "LOADIMM";
+        case OP_STOREVAR:    return "STOREVAR";
+        case OP_STOREARR:    return "STOREARR";
+        case OP_RETURN:      return "RETURN";
+        case OP_IN:          return "INPUT";
+        case OP_OUT:         return "OUTPUT";
+        case OP_HALT:        return "HALT";
+        case OP_HDREAD:      return "HDREAD";
+        case OP_SAVEINST:    return "SAVEINST";
+        case OP_RUNP:        return "RUNP";
+        case OP_SETBASE:     return "SETBASE";
+        case OP_SAVECONTEXT: return "SAVECONTEXT";
+        case OP_RESTCONTEXT: return "RESTCONTEXT";
+        case OP_LCDOUT:      return "LCDOUT";
+        default:             return "UNKNOWN";
     }
 }
 
@@ -273,6 +276,26 @@ static Operand genExp(TreeNode *t){
                 else if(strcmp(funcName, "setbase") == 0){
                     Operand argBase = genExp(t->child[0]);
                     emitQuad(OP_SETBASE, argBase, EMPTY_OPND, EMPTY_OPND);
+                    return emptyOperand();
+                }
+                else if(strcmp(funcName, "save_context") == 0){
+                    emitQuad(OP_SAVECONTEXT, EMPTY_OPND, EMPTY_OPND, EMPTY_OPND);
+                    return emptyOperand();
+                }
+                else if(strcmp(funcName, "restore_context") == 0){
+                    emitQuad(OP_RESTCONTEXT, EMPTY_OPND, EMPTY_OPND, EMPTY_OPND);
+                    return emptyOperand();
+                }
+                else if(strcmp(funcName, "lcd_display") == 0){
+                    Operand argMsg = genExp(t->child[0]);
+                    Operand argVal = genExp(t->child[0]->sibling);
+                    emitQuad(OP_LCDOUT, argMsg, argVal, EMPTY_OPND);
+                    return emptyOperand();
+                }
+                else if(strcmp(funcName, "lcd_display_wait") == 0){
+                    Operand argMsg = genExp(t->child[0]);
+                    Operand argVal = genExp(t->child[0]->sibling);
+                    emitQuad(OP_LCDOUTW, argMsg, argVal, EMPTY_OPND);
                     return emptyOperand();
                 }
                 //emissão de quádruplas de params (percorrer t->child[0] e seus irmãos)

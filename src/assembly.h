@@ -11,7 +11,9 @@ typedef enum {
     ASM_IN, ASM_OUT,
     ASM_HDR, ASM_SINST,
     ASM_ENDP, ASM_RUNP,
-    ASM_SDMB
+    ASM_SDMB,
+    ASM_OLCD,
+    ASM_OLCDW
 } AsmOp;
 
 typedef enum {FORMAT_R, FORMAT_I, FORMAT_J, FORMAT_LABEL} AsmFormat;

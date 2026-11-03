@@ -25,12 +25,13 @@
 #define OPCODE_BGE    0b001101
 #define OPCODE_IN     0b001110
 #define OPCODE_OUT    0b001111
+#define OPCODE_OLCD   0b010100
 #define OPCODE_HALT   0b010011
 #define OPCODE_SINST  0b010110
 #define OPCODE_RUNP   0b010111
 #define OPCODE_ENDP   0b011000
 #define OPCODE_SDMB   0b011001
-
+#define OPCODE_OLCDW  0b011010
 //tipo J
 #define OPCODE_J      0b010000
 #define OPCODE_JAL    0b010001
@@ -195,6 +196,16 @@ static void generateMachineCode(AsmInstr *head, FILE *out) {
                     }
                     case ASM_SDMB: {
                         opcode = OPCODE_SDMB;
+                        imm = 0;
+                        break;
+                    }
+                    case ASM_OLCD: {
+                        opcode = OPCODE_OLCD;
+                        imm = 0;
+                        break;
+                    }
+                    case ASM_OLCDW: {
+                        opcode = OPCODE_OLCDW;
                         imm = 0;
                         break;
                     }
