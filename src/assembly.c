@@ -90,17 +90,22 @@ static void markReg(Operand op){
 static void updateRegsInUse(Quad *curr){
     //desmarcar registradores de uso único
     switch(curr->op){
+        case OP_HDWRITE:
+            freeReg(curr->arg1); //dado
+            freeReg(curr->arg2); //trilha
+            freeReg(curr->arg3); //setor
+            break;
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
         case OP_LOADARR: case OP_HDREAD:
             freeReg(curr->arg2);
             freeReg(curr->arg3);
             break;
         case OP_BEQ: case OP_BNE: case OP_BLT: case OP_BGT: case OP_BLE: case OP_BGE:
-        case OP_LCDOUT: case OP_SAVEINST:
+        case OP_LCDOUT: case OP_LCDOUTW: case OP_SAVEINST:
             freeReg(curr->arg1); //rs de comparação
             freeReg(curr->arg2); //rt de comparação
             break;
-        case OP_STOREVAR: case OP_LCDOUTW: case OP_OUT:
+        case OP_STOREVAR: case OP_OUT:
             freeReg(curr->arg2);
             break;
         case OP_STOREARR:
@@ -469,6 +474,14 @@ void generateAssembly(Quad *headGCI){
                 emitAsmR(ASM_HDR, rs, rt, rd, 0);
                 break;
             }
+            case OP_HDWRITE: {
+                int rs = getPhysicalReg(curr->arg2.content.reg_id);
+                int rt = getPhysicalReg(curr->arg3.content.reg_id);
+                emitAsmI(ASM_HDA, rs, rt, 0);
+                rs = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_HDW, rs, zero, 0);
+                break;
+            }
             case OP_SAVEINST: {
                 int rs = getPhysicalReg(curr->arg2.content.reg_id);
                 int rt = getPhysicalReg(curr->arg1.content.reg_id);
@@ -537,11 +550,14 @@ static const char* asmOpToString(AsmOp op){
         case ASM_IN:    return "in";
         case ASM_OUT:   return "out";
         case ASM_HDR:   return "hdr";
+        case ASM_HDA:   return "hda";
+        case ASM_HDW:   return "hdw";
         case ASM_SINST: return "sinst";
         case ASM_ENDP:  return "endp";
         case ASM_RUNP:  return "runp";
         case ASM_SDMB:  return "sdmb";
         case ASM_OLCD:  return "olcd";
+        case ASM_OLCDW: return "olcdw";
         default:        return "unknown";
     }
 }
@@ -587,7 +603,7 @@ void printAssembly(FILE *listing){
                     if (curr->op == ASM_IN) {
                         fprintf(listing, "%s %s\n", opName, printReg(curr->type.i.rt));
                     } 
-                    else if (curr->op == ASM_OUT || curr->op == ASM_SDMB) {
+                    else if (curr->op == ASM_OUT || curr->op == ASM_SDMB || curr->op == ASM_HDW) {
                         fprintf(listing, "%s %s\n", opName, printReg(curr->type.i.rs));
                     }
                     else if (curr->op == ASM_LW || curr->op == ASM_SW || curr->op == ASM_SINST) {
@@ -598,9 +614,8 @@ void printAssembly(FILE *listing){
                         // branch: op rs, rt, offset (Ex: beq $1, $2, 15)
                         fprintf(listing, "%s %s, %s, %s\n", opName, printReg(curr->type.i.rs), printReg(curr->type.i.rt), curr->type.i.label_name);                    
                     } 
-                    else if (curr->op == ASM_OLCD){
+                    else if (curr->op == ASM_OLCD || curr->op == ASM_HDA){
                         fprintf(listing, "%s %s, %s\n", opName, printReg(curr->type.i.rs), printReg(curr->type.i.rt));
-
                     }
                     else if (curr->op == ASM_HALT) {
                         fprintf(listing, "halt\n");

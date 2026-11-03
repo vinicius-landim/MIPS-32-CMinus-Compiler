@@ -32,6 +32,7 @@ typedef enum {
     OP_IN, OP_OUT,
     OP_HALT,
     OP_HDREAD,
+    OP_HDWRITE,
     OP_SAVEINST,
     OP_RUNP,
     OP_SETBASE,

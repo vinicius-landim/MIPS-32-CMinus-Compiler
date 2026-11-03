@@ -201,9 +201,14 @@ void insertReservedFunctions(){
     Symbol out_node = st_insert("output", Void, SYMB_FUNC, 0, -1);
     st_add_param(out_node, Integer);
 
-    Symbol hd_node = st_insert("hd_read", Integer, SYMB_FUNC, 0, -1);
-    st_add_param(hd_node, Integer);
-    st_add_param(hd_node, Integer);
+    Symbol hdr_node = st_insert("hd_read", Integer, SYMB_FUNC, 0, -1);
+    st_add_param(hdr_node, Integer);
+    st_add_param(hdr_node, Integer);
+
+    Symbol hdw_node = st_insert("hd_write", Void, SYMB_FUNC, 0, -1);
+    st_add_param(hdw_node, Integer);
+    st_add_param(hdw_node, Integer);
+    st_add_param(hdw_node, Integer);
 
     Symbol sinst_node = st_insert("save_inst", Void, SYMB_FUNC, 0, -1);
     st_add_param(sinst_node, Integer);

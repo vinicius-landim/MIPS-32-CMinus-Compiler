@@ -117,12 +117,14 @@ static const char* opKindToString(OpKind op){
         case OP_OUT:         return "OUTPUT";
         case OP_HALT:        return "HALT";
         case OP_HDREAD:      return "HDREAD";
+        case OP_HDWRITE:     return "HDWRITE";
         case OP_SAVEINST:    return "SAVEINST";
         case OP_RUNP:        return "RUNP";
         case OP_SETBASE:     return "SETBASE";
         case OP_SAVECONTEXT: return "SAVECONTEXT";
         case OP_RESTCONTEXT: return "RESTCONTEXT";
         case OP_LCDOUT:      return "LCDOUT";
+        case OP_LCDOUTW:     return "LCDOUTW";
         default:             return "UNKNOWN";
     }
 }
@@ -262,6 +264,14 @@ static Operand genExp(TreeNode *t){
                     Operand destTemp = newTemp();
                     emitQuad(OP_HDREAD, destTemp, argTrilha, argSetor);
                     return destTemp;
+                }
+                else if (strcmp(funcName, "hd_write") == 0) {
+                    TreeNode *trilhaNode = t->child[0]->sibling;
+                    Operand argWrite = genExp(t->child[0]);
+                    Operand argTrilha = genExp(trilhaNode);
+                    Operand argSetor = genExp(trilhaNode->sibling);
+                    emitQuad(OP_HDWRITE, argWrite, argTrilha, argSetor);
+                    return emptyOperand();
                 }
                 else if (strcmp(funcName, "save_inst") == 0) {
                     Operand argInst = genExp(t->child[0]);

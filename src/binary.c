@@ -32,6 +32,9 @@
 #define OPCODE_ENDP   0b011000
 #define OPCODE_SDMB   0b011001
 #define OPCODE_OLCDW  0b011010
+#define OPCODE_HDA    0b011011
+#define OPCODE_HDW    0b011100
+
 //tipo J
 #define OPCODE_J      0b010000
 #define OPCODE_JAL    0b010001
@@ -209,6 +212,17 @@ static void generateMachineCode(AsmInstr *head, FILE *out) {
                         imm = 0;
                         break;
                     }
+                    case ASM_HDA: {
+                        opcode = OPCODE_HDA;
+                        imm = 0;
+                        break;
+                    }
+                    case ASM_HDW: {
+                        opcode = OPCODE_HDW;
+                        imm = 0;
+                        break;
+                    }
+
                     case ASM_BEQ:
                     case ASM_BNE:
                     case ASM_BLT:
