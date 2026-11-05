@@ -12,7 +12,7 @@ typedef enum {
     ASM_HDR, ASM_HDA, ASM_HDW, 
     ASM_SINST,
     ASM_ENDP, ASM_RUNP,
-    ASM_SDMB,
+    ASM_MTSR,
     ASM_OLCD,
     ASM_OLCDW
 } AsmOp;

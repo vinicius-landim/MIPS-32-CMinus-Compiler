@@ -9,6 +9,13 @@
 
 #define RAM_SIZE 1024
 #define MAX_PENDING_PARAMS 8
+
+#define SYSREG_ADDR_EXCP_PC  0
+#define SYSREG_ADDR_EXCP     1
+#define SYSREG_ADDR_KPC      2
+#define SYSREG_ADDR_DM_BASE  3
+#define SYSREG_ADDR_QUANTUM  4
+
 AsmInstr *headAsm = NULL;
 AsmInstr *currentAsm = NULL;
 
@@ -494,7 +501,7 @@ void generateAssembly(Quad *headGCI){
             }
             case OP_SETBASE: {
                 int rs = getPhysicalReg(curr->arg1.content.reg_id);
-                emitAsmI(ASM_SDMB, rs, zero, 0);
+                emitAsmI(ASM_MTSR, rs, zero, SYSREG_ADDR_DM_BASE);
                 break;
             }
             case OP_SAVECONTEXT:{
@@ -555,7 +562,7 @@ static const char* asmOpToString(AsmOp op){
         case ASM_SINST: return "sinst";
         case ASM_ENDP:  return "endp";
         case ASM_RUNP:  return "runp";
-        case ASM_SDMB:  return "sdmb";
+        case ASM_MTSR:  return "mtsr";
         case ASM_OLCD:  return "olcd";
         case ASM_OLCDW: return "olcdw";
         default:        return "unknown";
@@ -603,7 +610,7 @@ void printAssembly(FILE *listing){
                     if (curr->op == ASM_IN) {
                         fprintf(listing, "%s %s\n", opName, printReg(curr->type.i.rt));
                     } 
-                    else if (curr->op == ASM_OUT || curr->op == ASM_SDMB || curr->op == ASM_HDW) {
+                    else if (curr->op == ASM_OUT || curr->op == ASM_HDW) {
                         fprintf(listing, "%s %s\n", opName, printReg(curr->type.i.rs));
                     }
                     else if (curr->op == ASM_LW || curr->op == ASM_SW || curr->op == ASM_SINST) {
@@ -616,6 +623,9 @@ void printAssembly(FILE *listing){
                     } 
                     else if (curr->op == ASM_OLCD || curr->op == ASM_HDA){
                         fprintf(listing, "%s %s, %s\n", opName, printReg(curr->type.i.rs), printReg(curr->type.i.rt));
+                    }
+                    else if (curr->op == ASM_MTSR){
+                        fprintf(listing, "%s %s, %d\n", opName, printReg(curr->type.i.rs), curr->type.i.imm);
                     }
                     else if (curr->op == ASM_HALT) {
                         fprintf(listing, "halt\n");

@@ -30,7 +30,7 @@
 #define OPCODE_SINST  0b010110
 #define OPCODE_RUNP   0b010111
 #define OPCODE_ENDP   0b011000
-#define OPCODE_SDMB   0b011001
+#define OPCODE_MTSR   0b011001
 #define OPCODE_OLCDW  0b011010
 #define OPCODE_HDA    0b011011
 #define OPCODE_HDW    0b011100
@@ -197,9 +197,9 @@ static void generateMachineCode(AsmInstr *head, FILE *out) {
                         imm = curr->type.i.imm & 0xFFFF;
                         break;
                     }
-                    case ASM_SDMB: {
-                        opcode = OPCODE_SDMB;
-                        imm = 0;
+                    case ASM_MTSR: {
+                        opcode = OPCODE_MTSR;
+                        imm = curr->type.i.imm & 0xFFFF;
                         break;
                     }
                     case ASM_OLCD: {
