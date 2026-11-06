@@ -308,6 +308,26 @@ static Operand genExp(TreeNode *t){
                     emitQuad(OP_LCDOUTW, argMsg, argVal, EMPTY_OPND);
                     return emptyOperand();
                 }
+                else if(strcmp(funcName, "setquantum") == 0){
+                    Operand argBase = genExp(t->child[0]);
+                    emitQuad(OP_SETQUANTUM, argBase, EMPTY_OPND, EMPTY_OPND);
+                    return emptyOperand();
+                }
+                else if(strcmp(funcName, "get_exception_id") == 0){
+                    Operand resultTemp = newTemp();
+                    emitQuad(OP_EXCPREAD, resultTemp, EMPTY_OPND, EMPTY_OPND);
+                    return resultTemp;
+                }
+                else if(strcmp(funcName, "epc_read") == 0){
+                    Operand resultTemp = newTemp();
+                    emitQuad(OP_EPCREAD, resultTemp, EMPTY_OPND, EMPTY_OPND);
+                    return resultTemp;
+                }
+                else if(strcmp(funcName, "epc_write") == 0){
+                    Operand argEPC = genExp(t->child[0]);
+                    emitQuad(OP_EPCWRITE, argEPC, EMPTY_OPND, EMPTY_OPND);
+                    return emptyOperand();
+                }
                 //emissão de quádruplas de params (percorrer t->child[0] e seus irmãos)
                 TreeNode *argNode = t->child[0];
                 int argCount = 0;

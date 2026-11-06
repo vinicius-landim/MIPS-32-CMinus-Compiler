@@ -230,6 +230,16 @@ void insertReservedFunctions(){
     Symbol lcd_displayw_node = st_insert("lcd_display_wait", Void, SYMB_FUNC, 0, -1);
     st_add_param(lcd_displayw_node, Integer);
     st_add_param(lcd_displayw_node, Integer);
+
+    Symbol setquantum_node = st_insert("setquantum", Void, SYMB_FUNC, 0, -1);
+    st_add_param(setquantum_node, Integer);
+
+    Symbol get_exception_id_node = st_insert("get_exception_id", Integer, SYMB_FUNC, 0, -1);
+
+    Symbol epc_read_node = st_insert("epc_read", Integer, SYMB_FUNC, 0, -1);
+
+    Symbol epc_write_node = st_insert("epc_write", Void, SYMB_FUNC, 0, -1);
+    st_add_param(epc_write_node, Integer);
 }
 
 void buildSymtab(TreeNode *AST) {

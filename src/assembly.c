@@ -119,7 +119,7 @@ static void updateRegsInUse(Quad *curr){
             freeReg(curr->arg2); //valor
             freeReg(curr->arg3); //indice
             break;
-        case OP_PARAM: case OP_RETURN: case OP_SETBASE:
+        case OP_PARAM: case OP_RETURN: case OP_SETBASE: case OP_SETQUANTUM: case OP_EPCWRITE:
             freeReg(curr->arg1); 
             break;
         default: break;
@@ -129,7 +129,7 @@ static void updateRegsInUse(Quad *curr){
     switch(curr->op) {
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
         case OP_LOADVAR: case OP_LOADARR: case OP_LOADIMM:
-        case OP_IN:
+        case OP_IN: case OP_EXCPREAD: case OP_EPCREAD:
         case OP_HDREAD:
             markReg(curr->arg1);
             break;
@@ -528,6 +528,26 @@ void generateAssembly(Quad *headGCI){
                 emitAsmI(ASM_OLCDW, rs, rt, 0);
                 break;
             }
+            case OP_SETQUANTUM: {
+                int rs = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_MTSR, rs, zero, SYSREG_ADDR_QUANTUM);
+                break;
+            }
+            case OP_EXCPREAD: {
+                int rt = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_MFSR, zero, rt, SYSREG_ADDR_EXCP);
+                break;
+            }
+            case OP_EPCWRITE: {
+                int rs = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_MTSR, rs, zero, SYSREG_ADDR_EXCP_PC);
+                break;
+            }
+            case OP_EPCREAD: {
+                int rt = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_MFSR, zero, rt, SYSREG_ADDR_EXCP_PC);
+                break;
+            }
             default: break;
         }
         updateRegsInUse(curr);
@@ -563,6 +583,7 @@ static const char* asmOpToString(AsmOp op){
         case ASM_ENDP:  return "endp";
         case ASM_RUNP:  return "runp";
         case ASM_MTSR:  return "mtsr";
+        case ASM_MFSR:  return "mfsr";
         case ASM_OLCD:  return "olcd";
         case ASM_OLCDW: return "olcdw";
         default:        return "unknown";
@@ -626,6 +647,9 @@ void printAssembly(FILE *listing){
                     }
                     else if (curr->op == ASM_MTSR){
                         fprintf(listing, "%s %s, %d\n", opName, printReg(curr->type.i.rs), curr->type.i.imm);
+                    }
+                    else if (curr->op == ASM_MFSR){
+                        fprintf(listing, "%s %s, %d\n", opName, printReg(curr->type.i.rt), curr->type.i.imm);
                     }
                     else if (curr->op == ASM_HALT) {
                         fprintf(listing, "halt\n");
