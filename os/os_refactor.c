@@ -3,7 +3,7 @@ int LCD_MENU;
 int LCD_PROC_RUNNING;
 int LCD_MULTI_TASKING;
 int LCD_ERROR;
-int LCD_SELECT_PROC;
+int LCD_SELECT_PROG;
 int LCD_PROC_FINISHED;
 int LCD_LIST_BEGIN;
 int LCD_LIST_PROGRAM;
@@ -14,7 +14,8 @@ int LCD_RENAME_SUCCESS;
 int LCD_DELETE_SUCCESS;
 int LCD_NUM_PROCS;
 int LCD_PROGRAM_PUSH;
-int LCD_END_MULTI_TASKING;
+int LCD_MTASK_END;
+int LCD_MTASK_SELECT_PROC;
 
 int ERR_INVALID_OPTION;
 int ERR_PROG_NOT_FOUND;
@@ -38,7 +39,6 @@ int progs_track[10];
 int progs_size[10];
 int progs_hdstatus[10];
 
-int bcp_program[10];
 int bcp_epc[10];
 int bcp_base[10];
 int bcp_pointer;
@@ -108,10 +108,11 @@ void load_program(int prog_slot){
     }
 }
 
-void exec_process(int proc){ /*atualizar para usar tratamento de interrupção*/
-    load_program(bcp_program[proc]);
+void exec_process(int prog){
+    load_program(prog);
     save_context();
-    setbase(bcp_base[proc]);
+    epc_write(0);
+    setbase(bcp_base[0]); /*verificar se eu devo usar processo 0 para single tasking e se isso causará problemas*/
     runp();
     setbase(0);
     restore_context();
@@ -121,7 +122,7 @@ void single_tasking(void){
     int prog_id;
     int prog_slot;
 
-    lcd_display(LCD_SELECT_PROC, 0);
+    lcd_display(LCD_SELECT_PROG, 0);
     prog_id = input();
     prog_slot = find_program_slot(prog_id);
 
@@ -129,10 +130,9 @@ void single_tasking(void){
         lcd_display_wait(LCD_ERROR, ERR_PROG_NOT_FOUND);
     }
     else{
-        bcp_program[0] = prog_slot;
         lcd_display(LCD_PROC_RUNNING, prog_id);
         setquantum(0);
-        exec_process(0);
+        exec_process(prog_slot);
         lcd_display_wait(LCD_PROC_FINISHED, prog_id);
     }
 }
@@ -215,7 +215,7 @@ void multi_tasking(void){
     }
     else{
         while(proc_id < num_procs){
-            lcd_display(LCD_SELECT_PROC, proc_id+1);
+            lcd_display(LCD_MTASK_SELECT_PROC, proc_id);
             prog_id = input();
             proc_program = find_program_slot(prog_id);
             
@@ -233,7 +233,7 @@ void multi_tasking(void){
 
         setquantum(QUANTUM);
         scheduler();
-        lcd_display_wait(LCD_END_MULTI_TASKING, 0);
+        lcd_display_wait(LCD_MTASK_END, 0);
     }
 }
 
@@ -259,7 +259,7 @@ void rename_program(void){
     int new_program_id;
     int prog_slot;
 
-    lcd_display(LCD_SELECT_PROC, 0);
+    lcd_display(LCD_SELECT_PROG, 0);
     prog_id = input();
     prog_slot = find_program_slot(prog_id);
 
@@ -285,7 +285,7 @@ void delete_program(void){
     int prog_id;
     int prog_slot;
 
-    lcd_display(LCD_SELECT_PROC, 0);
+    lcd_display(LCD_SELECT_PROG, 0);
     prog_id = input();
     prog_slot = find_program_slot(prog_id);
 
@@ -319,7 +319,7 @@ void programs_menu(void){
 void main(void){
     int option;
     LCD_START = 1; LCD_MENU = 2; LCD_PROC_RUNNING = 3;
-    LCD_MULTI_TASKING = 4; LCD_ERROR = 5; LCD_SELECT_PROC = 6;
+    LCD_MULTI_TASKING = 4; LCD_ERROR = 5; LCD_SELECT_PROG = 6;
     LCD_PROC_FINISHED = 7;
     LCD_LIST_BEGIN = 8; LCD_LIST_PROGRAM = 9; LCD_LIST_END = 10;
     LCD_PROCS_MENU = 11;
@@ -327,7 +327,8 @@ void main(void){
     LCD_DELETE_SUCCESS = 14;
     LCD_NUM_PROCS = 15;
     LCD_PROGRAM_PUSH = 16;
-    LCD_END_MULTI_TASKING = 17;
+    LCD_MTASK_END = 17;
+    LCD_MTASK_SELECT_PROC = 18;
     
     ERR_INVALID_OPTION = 1; ERR_PROG_NOT_FOUND = 2; ERR_ID_IN_USE = 3;
     ERR_INVALID_COUNT = 4;
