@@ -1,6 +1,6 @@
 int LCD_START;
 int LCD_MENU;
-int LCD_SINGLE_TASKING;
+int LCD_PROC_RUNNING;
 int LCD_MULTI_TASKING;
 int LCD_ERROR;
 int LCD_SELECT_PROC;
@@ -14,6 +14,7 @@ int LCD_RENAME_SUCCESS;
 int LCD_DELETE_SUCCESS;
 int LCD_NUM_PROCS;
 int LCD_PROGRAM_PUSH;
+int LCD_END_MULTI_TASKING;
 
 int ERR_INVALID_OPTION;
 int ERR_PROG_NOT_FOUND;
@@ -43,6 +44,9 @@ int bcp_base[10];
 int bcp_pointer;
 
 int proc_queue[10];
+int proc_ready[10];
+int num_procs;
+int active_procs;
 
 void load_file_table(void){
     int i;
@@ -104,7 +108,7 @@ void load_program(int prog_slot){
     }
 }
 
-void exec_process(int proc){ //atualizar para usar tratamento de interrupção
+void exec_process(int proc){ /*atualizar para usar tratamento de interrupção*/
     load_program(bcp_program[proc]);
     save_context();
     setbase(bcp_base[proc]);
@@ -126,7 +130,7 @@ void single_tasking(void){
     }
     else{
         bcp_program[0] = prog_slot;
-        lcd_display(LCD_SINGLE_TASKING, prog_id);
+        lcd_display(LCD_PROC_RUNNING, prog_id);
         setquantum(0);
         exec_process(0);
         lcd_display_wait(LCD_PROC_FINISHED, prog_id);
@@ -135,87 +139,69 @@ void single_tasking(void){
 
 void interruption_handler(int intrp_id, int proc_id){
     if(intrp_id == INTRP_ENDPROG){
-        //remover da fila de processos
+        proc_ready[proc_id] = 0;
+        active_procs = active_procs - 1;
     }
     else if(intrp_id == INTRP_QUANTUM){
-        bcp_epc[proc_id] = read_epc();
+        bcp_epc[proc_id] = epc_read();
     }
 }
 
-void scheduler(int num_procs){
+int next_proc(int curr){
+    int i;
+    int k;
+    i = curr;
+    k = 0;
+    while(k < num_procs){
+        i = i + 1;
+        if(i == num_procs){
+            i = 0;
+        }
+        if(proc_ready[i] == 1){
+            return i;
+        }
+        k = k + 1;
+    }
+    return NO_SLOT;
+}
+
+void scheduler(void){
     int proc_id;
     int curr_prog;
     int queue_size;
     int intrp_id;
 
     proc_id = 0;
-    queue_size = num_procs;
+    active_procs = num_procs;
 
-    while(queue_size > 0){
+    while(active_procs > 0){
         curr_prog = proc_queue[proc_id];
         load_program(curr_prog);
+        lcd_display(LCD_PROC_RUNNING, proc_id);
 
         epc_write(bcp_epc[proc_id]);
         save_context();
-        setbase(proc_id);
+        setbase(bcp_base[proc_id]);
         restore_context();
 
-        run();
+        runp();
 
         save_context();
         setbase(0);
         restore_context();
-        
+
         intrp_id = get_exception_id();
         interruption_handler(intrp_id, proc_id);
 
-        /*TODO: NECESSÁRIO VARRER OS 'proc_id' CONSIDERANDO AQUELES QUE NÃO TERMINARAM
-            - varrer vetor de processos em andamento
-            - selecionar o imediatamente após
-        */
-        if(proc_id == num_procs){
-            proc_id = 0;
-        }
-        else {
-            proc_id = proc_id + 1;
+        if(active_procs > 0){
+            proc_id = next_proc(proc_id);
         }
     }
-    /*
-    while tamanho(fila_processos) > 0 do
-        programa_atual ← fila_processos[proc_id]
-        carregar_programa(programa_atual)
-
-        epc_write(bcp_epc[proc_id]);
-        salvar_contexto()
-        setbase(proc_id)
-        restaurar_contexto()
-        run()
-
-        salvar_contexto()
-        setbase(0)
-        restaurar_contexto()
-
-        motivo ← ler_registrador_causa()
-        tratador_de_interrupcao(motivo, processo_atual)
-
-        if tamanho(fila_processos) > 0 then
-            proc_id ← (proc_id + 1) mod tamanho(f ila_processos)
-            if(proc_id == tamanho(fila_processos){
-                proc_id = 0;
-            }
-            else {
-                proc_id = proc_id + 1;
-            }
-        end if
-
-    end while
-    */
 }
 
 void multi_tasking(void){
     int prog_id;
     int proc_program;
-    int num_procs;
     int proc_id;
     proc_id = 0;
     lcd_display(LCD_NUM_PROCS, 0);
@@ -229,24 +215,25 @@ void multi_tasking(void){
     }
     else{
         while(proc_id < num_procs){
-            lcd_display_wait(LCD_ERROR, ERR_INVALID_COUNT);
+            lcd_display(LCD_SELECT_PROC, proc_id+1);
             prog_id = input();
             proc_program = find_program_slot(prog_id);
-            lcd_display_wait(LCD_ERROR, ERR_INVALID_COUNT);
-            lcd_display_wait(LCD_PROGRAM_PUSH, prog_id); //mostrar id do processo e o id do programa que ele carrega
-
+            
             if(proc_program == NO_SLOT){
                 lcd_display_wait(LCD_ERROR, ERR_PROG_NOT_FOUND);
             }
             else{
+                lcd_display_wait(LCD_PROGRAM_PUSH, prog_id); /*mostrar id do processo e o id do programa que ele carrega*/
                 proc_queue[proc_id] = proc_program;
-                bcp_epc[proc_program] = 0;
+                proc_ready[proc_id] = 1;
+                bcp_epc[proc_id] = 0;
                 proc_id = proc_id + 1;
             }
         }
 
         setquantum(QUANTUM);
-        scheduler(num_procs);
+        scheduler();
+        lcd_display_wait(LCD_END_MULTI_TASKING, 0);
     }
 }
 
@@ -331,7 +318,7 @@ void programs_menu(void){
 
 void main(void){
     int option;
-    LCD_START = 1; LCD_MENU = 2; LCD_SINGLE_TASKING = 3;
+    LCD_START = 1; LCD_MENU = 2; LCD_PROC_RUNNING = 3;
     LCD_MULTI_TASKING = 4; LCD_ERROR = 5; LCD_SELECT_PROC = 6;
     LCD_PROC_FINISHED = 7;
     LCD_LIST_BEGIN = 8; LCD_LIST_PROGRAM = 9; LCD_LIST_END = 10;
@@ -340,9 +327,12 @@ void main(void){
     LCD_DELETE_SUCCESS = 14;
     LCD_NUM_PROCS = 15;
     LCD_PROGRAM_PUSH = 16;
+    LCD_END_MULTI_TASKING = 17;
     
     ERR_INVALID_OPTION = 1; ERR_PROG_NOT_FOUND = 2; ERR_ID_IN_USE = 3;
     ERR_INVALID_COUNT = 4;
+
+    INTRP_ENDPROG = 1; INTRP_QUANTUM = 2;
 
     FILE_TABLE_TRACK = 2;
     FILE_ENTRY_SIZE = 4;
@@ -364,7 +354,7 @@ void main(void){
             single_tasking();
         }
         else if(option == 2){
-            /* multi_tasking(); */
+            multi_tasking();
         }
         else if(option == 3){
             programs_menu();
