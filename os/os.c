@@ -23,6 +23,7 @@ int USER_PROC_BASE;
 
 int MAX_PROCS;
 int NO_SLOT;
+int QUANTUM;
 
 int bcp_epc[10];
 int bcp_base[10];
@@ -122,6 +123,55 @@ void single_tasking(void){
     }
 }
 
+int is_in_queue(int slot, int size){
+    int i;
+    i = 0;
+    while(i < size){
+        if(proc_queue[i] == slot){
+            return 1;
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+void multi_tasking(void){
+    int proc_id;
+    int proc_slot;
+    int num_procs;
+    int i;
+    i=0;
+    num_procs = input();
+
+    if(num_procs < 1){
+        //lcd_display_wait(LCD_ERROR, ERR_INVALID_COUNT);
+    }
+    else if(num_procs > MAX_PROCS){
+        //lcd_display_wait(LCD_ERROR, ERR_INVALID_COUNT);
+    }
+    else{
+        while(i < num_procs){
+            proc_id = input();
+            proc_slot = find_proc_slot(proc_id);
+
+            if(proc_slot == NO_SLOT){
+                lcd_display_wait(LCD_ERROR, ERR_PROG_NOT_FOUND);
+            }
+            else if(is_in_queue(proc_slot, i) == 1){
+                //lcd_display_wait(LCD_ERROR, ERR_PROC_REPEATED);
+            }
+            else{
+                proc_queue[i] = proc_slot;
+                bcp_epc[proc_slot] = 0;
+                i = i + 1;
+            }
+        }
+
+        setquantum(QUANTUM);
+        scheduling();
+    }
+}
+
 void list_processes(void){
     int i;
     int count;
@@ -217,6 +267,7 @@ void main(void){
     FILE_ENTRY_SIZE = 4;
     USER_PROC_BASE = 1024;
     MAX_PROCS = 10;
+    QUANTUM = 20;
     NO_SLOT = -1;
 
     init_os();
@@ -231,7 +282,7 @@ void main(void){
             single_tasking();
         }
         else if(option == 2){
-            /* multi_tasking(); */
+            multi_tasking();
         }
         else if(option == 3){
             programs_menu();
