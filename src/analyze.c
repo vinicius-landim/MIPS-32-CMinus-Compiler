@@ -240,6 +240,13 @@ void insertReservedFunctions(){
 
     Symbol epc_write_node = st_insert("epc_write", Void, SYMB_FUNC, 0, -1);
     st_add_param(epc_write_node, Integer);
+
+    Symbol mem_read_node = st_insert("mem_read", Integer, SYMB_FUNC, 0, -1);
+    st_add_param(mem_read_node, Integer);
+
+    Symbol mem_write_node = st_insert("mem_write", Void, SYMB_FUNC, 0, -1);
+    st_add_param(mem_write_node, Integer);
+    st_add_param(mem_write_node, Integer);
 }
 
 void buildSymtab(TreeNode *AST) {
