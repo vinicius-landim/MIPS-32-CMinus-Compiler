@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "globals.h"
 #include "util.h"
 #include "analyze.h" 
@@ -15,18 +16,37 @@ extern Quad *headQuad;
 
 int lineNo = 1;
 FILE *source = NULL;
+CompileMode compileMode = MODE_USER;
 
 int main(int argc, char **argv) {
     int parseStatus;
+    const char *inputFile = NULL;
 
-    if (argc < 2) {
-        fprintf(stderr, "Uso: %s <arquivo_entrada>\n", argv[0]);
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--os") == 0) {
+            compileMode = MODE_OS;
+        } else if (strcmp(argv[i], "--user") == 0) {
+            compileMode = MODE_USER;
+        } else if (argv[i][0] == '-') {
+            fprintf(stderr, "Opcao desconhecida: '%s'\n", argv[i]);
+            fprintf(stderr, "Uso: %s [--os|--user] <arquivo_entrada>\n", argv[0]);
+            return 1;
+        } else if (inputFile == NULL) {
+            inputFile = argv[i];
+        } else {
+            fprintf(stderr, "Informe apenas um arquivo de entrada\n");
+            return 1;
+        }
+    }
+
+    if (inputFile == NULL) {
+        fprintf(stderr, "Uso: %s [--os|--user] <arquivo_entrada>\n", argv[0]);
         return 1;
     }
 
-    source = fopen(argv[1], "r");
+    source = fopen(inputFile, "r");
     if (source == NULL) {
-        fprintf(stderr, "Erro ao abrir arquivo de entrada: '%s'\n", argv[1]);
+        fprintf(stderr, "Erro ao abrir arquivo de entrada: '%s'\n", inputFile);
         return 1;
     }
 

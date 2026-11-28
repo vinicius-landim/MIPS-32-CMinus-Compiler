@@ -8,6 +8,9 @@
 
 #define MAXCHILDREN 3
 
+typedef enum {MODE_USER, MODE_OS} CompileMode;
+extern CompileMode compileMode;
+
 typedef int TokenType;
 extern int lineNo; 
 extern FILE* source;
