@@ -30,6 +30,7 @@ typedef enum {
     OP_STOREVAR, OP_STOREARR,
     OP_RETURN,
     OP_IN, OP_OUT,
+    OP_SYSIN, OP_SYSOUT,
     OP_HALT,
     OP_HDREAD,
     OP_HDWRITE,
@@ -41,15 +42,15 @@ typedef enum {
     OP_LCDOUT,
     OP_LCDOUTW,
     OP_SETQUANTUM,
-    OP_EPCREAD,
-    OP_EPCWRITE,
+    OP_EPCREAD, OP_EPCWRITE,
     OP_EXCPREAD,
+    OP_MEMREAD, OP_MEMWRITE
 } OpKind;
 
 typedef struct {
     OpndKind kind;
     union {
-        int imm; //valor de registrador e imediato
+        int imm;
         int reg_id;
         char *label_name;
         char *type_name;

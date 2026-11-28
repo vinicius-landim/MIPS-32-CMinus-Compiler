@@ -125,6 +125,12 @@ static const char* opKindToString(OpKind op){
         case OP_RESTCONTEXT: return "RESTCONTEXT";
         case OP_LCDOUT:      return "LCDOUT";
         case OP_LCDOUTW:     return "LCDOUTW";
+        case OP_SETQUANTUM:  return "SETQNTM";
+        case OP_EPCREAD:     return "EPCREAD";
+        case OP_EPCWRITE:    return "EPCWRITE";
+        case OP_EXCPREAD:    return "EXCPREAD";
+        case OP_MEMREAD:     return "MEMREAD";
+        case OP_MEMWRITE:    return "MEMWRITE";
         default:             return "UNKNOWN";
     }
 }
@@ -247,16 +253,36 @@ static Operand genExp(TreeNode *t){
             case CallK:{
                 char *funcName = t->symb->name;
                 if (strcmp(funcName, "input") == 0) {
-                    Operand resultTemp = newTemp();
-                    // (IN, $t_a, -, -)
-                    emitQuad(OP_IN, resultTemp, EMPTY_OPND, EMPTY_OPND);
-                    return resultTemp;
+                    switch(compileMode){
+                        case MODE_USER:{
+                            Operand resultTemp = newTemp();
+                            // (SYS_IN, $t_a, -, -)
+                            emitQuad(OP_SYSIN, resultTemp, EMPTY_OPND, EMPTY_OPND);
+                            return resultTemp;
+                        }
+                        case MODE_OS:{
+                            Operand resultTemp = newTemp();
+                            // (IN, $t_a, -, -)
+                            emitQuad(OP_IN, resultTemp, EMPTY_OPND, EMPTY_OPND);
+                            return resultTemp;
+                        }
+                    }
                 } 
                 else if (strcmp(funcName, "output") == 0) {
-                    Operand argVal = genExp(t->child[0]);
-                    // (OUT, -, arg, -)
-                    emitQuad(OP_OUT, EMPTY_OPND, argVal, EMPTY_OPND);
-                    return emptyOperand();
+                    switch(compileMode){
+                        case MODE_USER:{
+                            Operand argVal = genExp(t->child[0]);
+                            // (SYS_OUT, -, arg, -)
+                            emitQuad(OP_SYSOUT, EMPTY_OPND, argVal, EMPTY_OPND);
+                            return emptyOperand();
+                        }
+                        case MODE_OS:{
+                            Operand argVal = genExp(t->child[0]);
+                            // (OUT, -, arg, -)
+                            emitQuad(OP_OUT, EMPTY_OPND, argVal, EMPTY_OPND);
+                            return emptyOperand();
+                        }
+                    }
                 }
                 else if (strcmp(funcName, "hd_read") == 0) {
                     Operand argTrilha = genExp(t->child[0]);
@@ -326,6 +352,18 @@ static Operand genExp(TreeNode *t){
                 else if(strcmp(funcName, "epc_write") == 0){
                     Operand argEPC = genExp(t->child[0]);
                     emitQuad(OP_EPCWRITE, argEPC, EMPTY_OPND, EMPTY_OPND);
+                    return emptyOperand();
+                }
+                else if(strcmp(funcName, "mem_read") == 0){
+                    Operand resultTemp = newTemp();
+                    Operand argAddr = genExp(t->child[0]);
+                    emitQuad(OP_MEMREAD, resultTemp, argAddr, EMPTY_OPND);
+                    return resultTemp;
+                }
+                else if(strcmp(funcName, "mem_write") == 0){
+                    Operand argVal = genExp(t->child[0]);
+                    Operand argAddr = genExp(t->child[0]->sibling);
+                    emitQuad(OP_MEMWRITE, argVal, argAddr, EMPTY_OPND);
                     return emptyOperand();
                 }
                 //emissão de quádruplas de params (percorrer t->child[0] e seus irmãos)
