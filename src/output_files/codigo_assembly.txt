@@ -1,163 +1,1067 @@
-    addi $sp, $zero, 1023
-    addi $fp, $zero, 1023
+    addi $sp, $zero, 2016
+    addi $fp, $zero, 2016
     addi $sp, $sp, -1
     j main
-minloc:
+load_file_table:
     sw $ra, -1($fp)
     addi $sp, $sp, -1
     addi $sp, $sp, -1
-    addi $sp, $sp, -1
-    lw $t1, -3($fp)
-    sw $t1, -7($fp)
-    lw $t2, -3($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t2
-    lw $t3, 0($t27)
-    sw $t3, -6($fp)
-    lw $t4, -3($fp)
-    addi $t5, $zero, 1
-    add $t6, $t4, $t5
-    sw $t6, -5($fp)
+    addi $t2, $zero, 0
+    sw $t2, -2($fp)
+    addi $t3, $zero, 0
+    sw $t3, -3($fp)
 L1:
-    lw $t7, -5($fp)
-    lw $t8, -4($fp)
-    bge $t7, $t8, L2
-    lw $t9, -5($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t9
-    lw $t10, 0($t27)
-    lw $t11, -6($fp)
-    bge $t10, $t11, L3
-    lw $t12, -5($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t12
-    lw $t13, 0($t27)
-    sw $t13, -6($fp)
-    lw $t14, -5($fp)
-    sw $t14, -7($fp)
-L3:
-    lw $t15, -5($fp)
-    addi $t16, $zero, 1
-    add $t17, $t15, $t16
-    sw $t17, -5($fp)
+    lw $t4, -2($fp)
+    lw $t5, 31($zero)
+    bge $t4, $t5, L2
+    lw $t6, 24($zero)
+    lw $t7, -3($fp)
+    hdr $t8, $t6, $t7
+    lw $t9, -2($fp)
+    add $tmp, $zero, $t9
+    sw $t8, 35($tmp)
+    lw $t10, 24($zero)
+    lw $t12, -3($fp)
+    addi $t13, $zero, 1
+    add $t11, $t12, $t13
+    hdr $t14, $t10, $t11
+    lw $t15, -2($fp)
+    add $tmp, $zero, $t15
+    sw $t14, 45($tmp)
+    lw $t16, 24($zero)
+    lw $t18, -3($fp)
+    addi $t19, $zero, 2
+    add $t17, $t18, $t19
+    hdr $t20, $t16, $t17
+    lw $t21, -2($fp)
+    add $tmp, $zero, $t21
+    sw $t20, 55($tmp)
+    lw $t22, 24($zero)
+    lw $t24, -3($fp)
+    addi $t25, $zero, 3
+    add $t23, $t24, $t25
+    hdr $t26, $t22, $t23
+    lw $t2, -2($fp)
+    add $tmp, $zero, $t2
+    sw $t26, 65($tmp)
+    lw $t4, -2($fp)
+    addi $t5, $zero, 1
+    add $t3, $t4, $t5
+    sw $t3, -2($fp)
+    lw $t7, -3($fp)
+    lw $t8, 25($zero)
+    add $t6, $t7, $t8
+    sw $t6, -3($fp)
     j L1
 L2:
-    lw $t18, -7($fp)
-    add $t28, $t18, $zero
-    j END_minloc
-END_minloc:
+END_load_file_table:
     lw $ra, -1($fp)
     addi $sp, $fp, 1
     lw $fp, 0($fp)
     jr $ra
-sort:
+init_proc_base:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $t9, $zero, 0
+    sw $t9, -2($fp)
+L3:
+    lw $t10, -2($fp)
+    lw $t11, 32($zero)
+    bge $t10, $t11, L4
+    addi $t13, $zero, 1024
+    lw $t15, -2($fp)
+    addi $t16, $zero, 1024
+    mul $t14, $t15, $t16
+    add $t12, $t13, $t14
+    lw $t17, -2($fp)
+    add $tmp, $zero, $t17
+    sw $t12, 85($tmp)
+    lw $t19, -2($fp)
+    addi $t20, $zero, 1
+    add $t18, $t19, $t20
+    sw $t18, -2($fp)
+    j L3
+L4:
+END_init_proc_base:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+init_os:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal init_proc_base
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal load_file_table
+END_init_os:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+find_program_slot:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $t23, $zero, 0
+    sw $t23, -3($fp)
+L5:
+    lw $t24, -3($fp)
+    lw $t25, 31($zero)
+    bge $t24, $t25, L6
+    lw $t26, -3($fp)
+    add $tmp, $zero, $t26
+    lw $t2, 65($tmp)
+    addi $t3, $zero, 1
+    bne $t2, $t3, L7
+    lw $t4, -3($fp)
+    add $tmp, $zero, $t4
+    lw $t5, 35($tmp)
+    lw $t6, -2($fp)
+    bne $t5, $t6, L8
+    lw $t7, -3($fp)
+    add $ret, $t7, $zero
+    j END_find_program_slot
+L8:
+L7:
+    lw $t9, -3($fp)
+    addi $t10, $zero, 1
+    add $t8, $t9, $t10
+    sw $t8, -3($fp)
+    j L5
+L6:
+    lw $t11, 34($zero)
+    add $ret, $t11, $zero
+    j END_find_program_slot
+END_find_program_slot:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+load_program:
     sw $ra, -1($fp)
     addi $sp, $sp, -1
     addi $sp, $sp, -1
-    lw $t19, -3($fp)
-    sw $t19, -5($fp)
-L4:
-    lw $t20, -5($fp)
-    lw $t21, -4($fp)
-    addi $t22, $zero, 1
-    sub $t23, $t21, $t22
-    bge $t20, $t23, L5
     addi $sp, $sp, -1
-    lw $t24, -2($fp)
-    lw $t25, -5($fp)
-    lw $t26, -4($fp)
+    addi $sp, $sp, -1
+    addi $t12, $zero, 0
+    sw $t12, -3($fp)
+    lw $t13, -2($fp)
+    add $tmp, $zero, $t13
+    lw $t14, 45($tmp)
+    sw $t14, -5($fp)
+    lw $t15, -2($fp)
+    add $tmp, $zero, $t15
+    lw $t16, 55($tmp)
+    sw $t16, -6($fp)
+L9:
+    lw $t17, -3($fp)
+    lw $t18, -6($fp)
+    bge $t17, $t18, L10
+    lw $t19, -5($fp)
+    lw $t20, -3($fp)
+    hdr $t21, $t19, $t20
+    sw $t21, -4($fp)
+    lw $t22, -4($fp)
+    lw $t24, 26($zero)
+    lw $t25, -3($fp)
+    add $t23, $t24, $t25
+    sinst $t22, 0($t23)
+    lw $t2, -3($fp)
+    addi $t3, $zero, 1
+    add $t26, $t2, $t3
+    sw $t26, -3($fp)
+    j L9
+L10:
+END_load_program:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+exec_process:
+    sw $ra, -1($fp)
+    lw $t4, -2($fp)
     addi $sp, $sp, -1
     sw $fp, 0($sp)
     add $fp, $sp, $zero
     addi $sp, $sp, -1
     addi $sp, $sp, -1
-    sw $t24, 0($sp)
+    sw $t4, 0($sp)
+    jal load_program
+    sw $t1, 2047($zero)
+    sw $t2, 2046($zero)
+    sw $t3, 2045($zero)
+    sw $t4, 2044($zero)
+    sw $t5, 2043($zero)
+    sw $t6, 2042($zero)
+    sw $t7, 2041($zero)
+    sw $t8, 2040($zero)
+    sw $t9, 2039($zero)
+    sw $t10, 2038($zero)
+    sw $t11, 2037($zero)
+    sw $t12, 2036($zero)
+    sw $t13, 2035($zero)
+    sw $t14, 2034($zero)
+    sw $t15, 2033($zero)
+    sw $t16, 2032($zero)
+    sw $t17, 2031($zero)
+    sw $t18, 2030($zero)
+    sw $t19, 2029($zero)
+    sw $t20, 2028($zero)
+    sw $t21, 2027($zero)
+    sw $t22, 2026($zero)
+    sw $t23, 2025($zero)
+    sw $t24, 2024($zero)
+    sw $t25, 2023($zero)
+    sw $t26, 2022($zero)
+    sw $tmp, 2021($zero)
+    sw $ret, 2020($zero)
+    sw $sp, 2019($zero)
+    sw $fp, 2018($zero)
+    sw $ra, 2017($zero)
+    addi $t6, $zero, 0
+    mtsr $t6, 0
+    addi $t7, $zero, 0
+    add $tmp, $zero, $t7
+    lw $t8, 85($tmp)
+    mtsr $t8, 3
+    runp
+    addi $t9, $zero, 0
+    mtsr $t9, 3
+    lw $t1, 2047($zero)
+    lw $t2, 2046($zero)
+    lw $t3, 2045($zero)
+    lw $t4, 2044($zero)
+    lw $t5, 2043($zero)
+    lw $t6, 2042($zero)
+    lw $t7, 2041($zero)
+    lw $t8, 2040($zero)
+    lw $t9, 2039($zero)
+    lw $t10, 2038($zero)
+    lw $t11, 2037($zero)
+    lw $t12, 2036($zero)
+    lw $t13, 2035($zero)
+    lw $t14, 2034($zero)
+    lw $t15, 2033($zero)
+    lw $t16, 2032($zero)
+    lw $t17, 2031($zero)
+    lw $t18, 2030($zero)
+    lw $t19, 2029($zero)
+    lw $t20, 2028($zero)
+    lw $t21, 2027($zero)
+    lw $t22, 2026($zero)
+    lw $t23, 2025($zero)
+    lw $t24, 2024($zero)
+    lw $t25, 2023($zero)
+    lw $t26, 2022($zero)
+    lw $tmp, 2021($zero)
+    lw $ret, 2020($zero)
+    lw $sp, 2019($zero)
+    lw $fp, 2018($zero)
+    lw $ra, 2017($zero)
+END_exec_process:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+single_tasking:
+    sw $ra, -1($fp)
     addi $sp, $sp, -1
-    sw $t25, 0($sp)
     addi $sp, $sp, -1
-    sw $t26, 0($sp)
-    jal minloc
-    add $t1, $t28, $zero
-    sw $t1, -6($fp)
-    lw $t2, -6($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t2
-    lw $t3, 0($t27)
-    sw $t3, -7($fp)
-    lw $t4, -5($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t4
-    lw $t5, 0($t27)
-    lw $t6, -6($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t6
-    sw $t5, 0($t27)
-    lw $t7, -7($fp)
-    lw $t8, -5($fp)
-    lw $t27, -2($fp)
-    add $t27, $t27, $t8
-    sw $t7, 0($t27)
-    lw $t9, -5($fp)
-    addi $t10, $zero, 1
-    add $t11, $t9, $t10
+    lw $t10, 5($zero)
+    addi $t11, $zero, 0
+    olcd $t10, $t11
+    in $t1
+    add $t12, $zero, $t1
+    sw $t12, -2($fp)
+    lw $t13, -2($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t13, 0($sp)
+    jal find_program_slot
+    add $t14, $ret, $zero
+    sw $t14, -3($fp)
+    lw $t15, -3($fp)
+    lw $t16, 34($zero)
+    bne $t15, $t16, L11
+    lw $t17, 4($zero)
+    lw $t18, 21($zero)
+    olcdw $t18, $t17, 0
+    j L12
+L11:
+    lw $t19, 2($zero)
+    lw $t20, -2($fp)
+    olcd $t19, $t20
+    addi $t21, $zero, 0
+    mtsr $t21, 4
+    lw $t22, -3($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t22, 0($sp)
+    jal exec_process
+    lw $t24, 6($zero)
+    lw $t25, -2($fp)
+    olcdw $t25, $t24, 0
+L12:
+END_single_tasking:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+interruption_handler:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    lw $t26, -2($fp)
+    lw $t2, 27($zero)
+    bne $t26, $t2, L13
+    addi $t3, $zero, 0
+    lw $t4, -3($fp)
+    add $tmp, $zero, $t4
+    sw $t3, 106($tmp)
+    lw $t6, 117($zero)
+    addi $t7, $zero, 1
+    sub $t5, $t6, $t7
+    sw $t5, 117($zero)
+    j L14
+L13:
+    lw $t8, -2($fp)
+    lw $t9, 28($zero)
+    bne $t8, $t9, L15
+    mfsr $t10, 0
+    lw $t11, -3($fp)
+    add $tmp, $zero, $t11
+    sw $t10, 75($tmp)
+    j L16
+L15:
+    lw $t12, -2($fp)
+    lw $t13, 29($zero)
+    bne $t12, $t13, L17
+    lw $t16, -3($fp)
+    add $tmp, $zero, $t16
+    lw $t17, 85($tmp)
+    addi $t18, $zero, 1023
+    add $t15, $t17, $t18
+    lw $t14, 0($t15)
+    sw $t14, -4($fp)
+    lw $t19, 19($zero)
+    lw $t20, -3($fp)
+    olcd $t19, $t20
+    lw $t21, -4($fp)
+    out $t21
+    j L18
+L17:
+    lw $t22, -2($fp)
+    lw $t23, 30($zero)
+    bne $t22, $t23, L19
+    lw $t24, 18($zero)
+    lw $t25, -3($fp)
+    olcd $t24, $t25
+    in $t1
+    add $t26, $zero, $t1
+    sw $t26, -5($fp)
+    lw $t2, -5($fp)
+    sw $t2, 0($zero)
+L19:
+L18:
+L16:
+L14:
+END_interruption_handler:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+next_proc:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    lw $t3, -2($fp)
+    sw $t3, -3($fp)
+    addi $t4, $zero, 0
+    sw $t4, -4($fp)
+L20:
+    lw $t5, -4($fp)
+    lw $t6, 116($zero)
+    bge $t5, $t6, L21
+    lw $t8, -3($fp)
+    addi $t9, $zero, 1
+    add $t7, $t8, $t9
+    sw $t7, -3($fp)
+    lw $t10, -3($fp)
+    lw $t11, 116($zero)
+    bne $t10, $t11, L22
+    addi $t12, $zero, 0
+    sw $t12, -3($fp)
+L22:
+    lw $t13, -3($fp)
+    add $tmp, $zero, $t13
+    lw $t14, 106($tmp)
+    addi $t15, $zero, 1
+    bne $t14, $t15, L23
+    lw $t16, -3($fp)
+    add $ret, $t16, $zero
+    j END_next_proc
+L23:
+    lw $t18, -4($fp)
+    addi $t19, $zero, 1
+    add $t17, $t18, $t19
+    sw $t17, -4($fp)
+    j L20
+L21:
+    lw $t20, 34($zero)
+    add $ret, $t20, $zero
+    j END_next_proc
+END_next_proc:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+scheduler:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $t21, $zero, 0
+    sw $t21, -2($fp)
+    lw $t22, 116($zero)
+    sw $t22, 117($zero)
+L24:
+    lw $t23, 117($zero)
+    addi $t24, $zero, 0
+    ble $t23, $t24, L25
+    lw $t25, -2($fp)
+    add $tmp, $zero, $t25
+    lw $t26, 96($tmp)
+    sw $t26, -3($fp)
+    lw $t2, -3($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t2, 0($sp)
+    jal load_program
+    lw $t4, 2($zero)
+    lw $t5, -2($fp)
+    olcd $t4, $t5
+    lw $t6, -2($fp)
+    add $tmp, $zero, $t6
+    lw $t7, 75($tmp)
+    mtsr $t7, 0
+    sw $t1, 2047($zero)
+    sw $t2, 2046($zero)
+    sw $t3, 2045($zero)
+    sw $t4, 2044($zero)
+    sw $t5, 2043($zero)
+    sw $t6, 2042($zero)
+    sw $t7, 2041($zero)
+    sw $t8, 2040($zero)
+    sw $t9, 2039($zero)
+    sw $t10, 2038($zero)
+    sw $t11, 2037($zero)
+    sw $t12, 2036($zero)
+    sw $t13, 2035($zero)
+    sw $t14, 2034($zero)
+    sw $t15, 2033($zero)
+    sw $t16, 2032($zero)
+    sw $t17, 2031($zero)
+    sw $t18, 2030($zero)
+    sw $t19, 2029($zero)
+    sw $t20, 2028($zero)
+    sw $t21, 2027($zero)
+    sw $t22, 2026($zero)
+    sw $t23, 2025($zero)
+    sw $t24, 2024($zero)
+    sw $t25, 2023($zero)
+    sw $t26, 2022($zero)
+    sw $tmp, 2021($zero)
+    sw $ret, 2020($zero)
+    sw $sp, 2019($zero)
+    sw $fp, 2018($zero)
+    sw $ra, 2017($zero)
+    lw $t8, -2($fp)
+    add $tmp, $zero, $t8
+    lw $t9, 85($tmp)
+    mtsr $t9, 3
+    lw $t1, 2047($zero)
+    lw $t2, 2046($zero)
+    lw $t3, 2045($zero)
+    lw $t4, 2044($zero)
+    lw $t5, 2043($zero)
+    lw $t6, 2042($zero)
+    lw $t7, 2041($zero)
+    lw $t8, 2040($zero)
+    lw $t9, 2039($zero)
+    lw $t10, 2038($zero)
+    lw $t11, 2037($zero)
+    lw $t12, 2036($zero)
+    lw $t13, 2035($zero)
+    lw $t14, 2034($zero)
+    lw $t15, 2033($zero)
+    lw $t16, 2032($zero)
+    lw $t17, 2031($zero)
+    lw $t18, 2030($zero)
+    lw $t19, 2029($zero)
+    lw $t20, 2028($zero)
+    lw $t21, 2027($zero)
+    lw $t22, 2026($zero)
+    lw $t23, 2025($zero)
+    lw $t24, 2024($zero)
+    lw $t25, 2023($zero)
+    lw $t26, 2022($zero)
+    lw $tmp, 2021($zero)
+    lw $ret, 2020($zero)
+    lw $sp, 2019($zero)
+    lw $fp, 2018($zero)
+    lw $ra, 2017($zero)
+    runp
+    sw $t1, 2047($zero)
+    sw $t2, 2046($zero)
+    sw $t3, 2045($zero)
+    sw $t4, 2044($zero)
+    sw $t5, 2043($zero)
+    sw $t6, 2042($zero)
+    sw $t7, 2041($zero)
+    sw $t8, 2040($zero)
+    sw $t9, 2039($zero)
+    sw $t10, 2038($zero)
+    sw $t11, 2037($zero)
+    sw $t12, 2036($zero)
+    sw $t13, 2035($zero)
+    sw $t14, 2034($zero)
+    sw $t15, 2033($zero)
+    sw $t16, 2032($zero)
+    sw $t17, 2031($zero)
+    sw $t18, 2030($zero)
+    sw $t19, 2029($zero)
+    sw $t20, 2028($zero)
+    sw $t21, 2027($zero)
+    sw $t22, 2026($zero)
+    sw $t23, 2025($zero)
+    sw $t24, 2024($zero)
+    sw $t25, 2023($zero)
+    sw $t26, 2022($zero)
+    sw $tmp, 2021($zero)
+    sw $ret, 2020($zero)
+    sw $sp, 2019($zero)
+    sw $fp, 2018($zero)
+    sw $ra, 2017($zero)
+    addi $t10, $zero, 0
+    mtsr $t10, 3
+    lw $t1, 2047($zero)
+    lw $t2, 2046($zero)
+    lw $t3, 2045($zero)
+    lw $t4, 2044($zero)
+    lw $t5, 2043($zero)
+    lw $t6, 2042($zero)
+    lw $t7, 2041($zero)
+    lw $t8, 2040($zero)
+    lw $t9, 2039($zero)
+    lw $t10, 2038($zero)
+    lw $t11, 2037($zero)
+    lw $t12, 2036($zero)
+    lw $t13, 2035($zero)
+    lw $t14, 2034($zero)
+    lw $t15, 2033($zero)
+    lw $t16, 2032($zero)
+    lw $t17, 2031($zero)
+    lw $t18, 2030($zero)
+    lw $t19, 2029($zero)
+    lw $t20, 2028($zero)
+    lw $t21, 2027($zero)
+    lw $t22, 2026($zero)
+    lw $t23, 2025($zero)
+    lw $t24, 2024($zero)
+    lw $t25, 2023($zero)
+    lw $t26, 2022($zero)
+    lw $tmp, 2021($zero)
+    lw $ret, 2020($zero)
+    lw $sp, 2019($zero)
+    lw $fp, 2018($zero)
+    lw $ra, 2017($zero)
+    mfsr $t11, 1
     sw $t11, -5($fp)
-    j L4
-L5:
-END_sort:
+    lw $t12, -5($fp)
+    lw $t13, -2($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t12, 0($sp)
+    addi $sp, $sp, -1
+    sw $t13, 0($sp)
+    jal interruption_handler
+    lw $t15, 117($zero)
+    addi $t16, $zero, 0
+    ble $t15, $t16, L26
+    lw $t17, -2($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t17, 0($sp)
+    jal next_proc
+    add $t18, $ret, $zero
+    sw $t18, -2($fp)
+L26:
+    j L24
+L25:
+END_scheduler:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+multi_tasking:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $t19, $zero, 0
+    sw $t19, -4($fp)
+    lw $t20, 14($zero)
+    addi $t21, $zero, 0
+    olcd $t20, $t21
+    in $t1
+    add $t22, $zero, $t1
+    sw $t22, 116($zero)
+    lw $t23, 116($zero)
+    addi $t24, $zero, 1
+    bge $t23, $t24, L27
+    lw $t25, 4($zero)
+    lw $t26, 23($zero)
+    olcdw $t26, $t25, 0
+    j L28
+L27:
+    lw $t2, 116($zero)
+    lw $t3, 32($zero)
+    ble $t2, $t3, L29
+    lw $t4, 4($zero)
+    lw $t5, 23($zero)
+    olcdw $t5, $t4, 0
+    j L30
+L29:
+L31:
+    lw $t6, -4($fp)
+    lw $t7, 116($zero)
+    bge $t6, $t7, L32
+    lw $t8, 17($zero)
+    lw $t9, -4($fp)
+    olcd $t8, $t9
+    in $t1
+    add $t10, $zero, $t1
+    sw $t10, -2($fp)
+    lw $t11, -2($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t11, 0($sp)
+    jal find_program_slot
+    add $t12, $ret, $zero
+    sw $t12, -3($fp)
+    lw $t13, -3($fp)
+    lw $t14, 34($zero)
+    bne $t13, $t14, L33
+    lw $t15, 4($zero)
+    lw $t16, 21($zero)
+    olcdw $t16, $t15, 0
+    j L34
+L33:
+    lw $t17, 15($zero)
+    lw $t18, -2($fp)
+    olcdw $t18, $t17, 0
+    lw $t19, -3($fp)
+    lw $t20, -4($fp)
+    add $tmp, $zero, $t20
+    sw $t19, 96($tmp)
+    addi $t21, $zero, 1
+    lw $t22, -4($fp)
+    add $tmp, $zero, $t22
+    sw $t21, 106($tmp)
+    addi $t23, $zero, 0
+    lw $t24, -4($fp)
+    add $tmp, $zero, $t24
+    sw $t23, 75($tmp)
+    lw $t26, -4($fp)
+    addi $t2, $zero, 1
+    add $t25, $t26, $t2
+    sw $t25, -4($fp)
+L34:
+    j L31
+L32:
+    lw $t3, 33($zero)
+    mtsr $t3, 4
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal scheduler
+    lw $t5, 16($zero)
+    addi $t6, $zero, 0
+    olcdw $t6, $t5, 0
+L30:
+L28:
+END_multi_tasking:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+list_programs:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $t7, $zero, 0
+    sw $t7, -2($fp)
+    addi $t8, $zero, 0
+    sw $t8, -3($fp)
+L35:
+    lw $t9, -2($fp)
+    lw $t10, 31($zero)
+    bge $t9, $t10, L36
+    lw $t11, -2($fp)
+    add $tmp, $zero, $t11
+    lw $t12, 65($tmp)
+    addi $t13, $zero, 1
+    bne $t12, $t13, L37
+    lw $t14, 8($zero)
+    lw $t15, -2($fp)
+    add $tmp, $zero, $t15
+    lw $t16, 35($tmp)
+    olcdw $t16, $t14, 0
+    lw $t18, -3($fp)
+    addi $t19, $zero, 1
+    add $t17, $t18, $t19
+    sw $t17, -3($fp)
+L37:
+    lw $t21, -2($fp)
+    addi $t22, $zero, 1
+    add $t20, $t21, $t22
+    sw $t20, -2($fp)
+    j L35
+L36:
+    lw $t23, 9($zero)
+    lw $t24, -3($fp)
+    olcdw $t24, $t23, 0
+END_list_programs:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+rename_program:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    lw $t25, 5($zero)
+    addi $t26, $zero, 0
+    olcd $t25, $t26
+    in $t1
+    add $t2, $zero, $t1
+    sw $t2, -2($fp)
+    lw $t3, -2($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t3, 0($sp)
+    jal find_program_slot
+    add $t4, $ret, $zero
+    sw $t4, -4($fp)
+    lw $t5, -4($fp)
+    lw $t6, 34($zero)
+    bne $t5, $t6, L38
+    lw $t7, 4($zero)
+    lw $t8, 21($zero)
+    olcdw $t8, $t7, 0
+    j L39
+L38:
+    lw $t9, 11($zero)
+    lw $t10, -2($fp)
+    olcd $t9, $t10
+    in $t1
+    add $t11, $zero, $t1
+    sw $t11, -3($fp)
+    lw $t12, -3($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t12, 0($sp)
+    jal find_program_slot
+    add $t13, $ret, $zero
+    lw $t14, 34($zero)
+    beq $t13, $t14, L40
+    lw $t15, 4($zero)
+    lw $t16, 22($zero)
+    olcdw $t16, $t15, 0
+    j L41
+L40:
+    lw $t17, -3($fp)
+    lw $t18, 24($zero)
+    lw $t20, -4($fp)
+    lw $t21, 25($zero)
+    mul $t19, $t20, $t21
+    hda $t18, $t19
+    hdw $t17
+    lw $t22, -3($fp)
+    lw $t23, -4($fp)
+    add $tmp, $zero, $t23
+    sw $t22, 35($tmp)
+    lw $t24, 12($zero)
+    lw $t25, -3($fp)
+    olcdw $t25, $t24, 0
+L41:
+L39:
+END_rename_program:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+delete_program:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    lw $t26, 5($zero)
+    addi $t2, $zero, 0
+    olcd $t26, $t2
+    in $t1
+    add $t3, $zero, $t1
+    sw $t3, -2($fp)
+    lw $t4, -2($fp)
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    addi $sp, $sp, -1
+    sw $t4, 0($sp)
+    jal find_program_slot
+    add $t5, $ret, $zero
+    sw $t5, -3($fp)
+    lw $t6, -3($fp)
+    lw $t7, 34($zero)
+    bne $t6, $t7, L42
+    lw $t8, 4($zero)
+    lw $t9, 21($zero)
+    olcdw $t9, $t8, 0
+    j L43
+L42:
+    addi $t10, $zero, 0
+    lw $t11, 24($zero)
+    lw $t14, -3($fp)
+    lw $t15, 25($zero)
+    mul $t13, $t14, $t15
+    addi $t16, $zero, 3
+    add $t12, $t13, $t16
+    hda $t11, $t12
+    hdw $t10
+    addi $t17, $zero, 0
+    lw $t18, -3($fp)
+    add $tmp, $zero, $t18
+    sw $t17, 65($tmp)
+    lw $t19, 13($zero)
+    lw $t20, -2($fp)
+    olcdw $t20, $t19, 0
+L43:
+END_delete_program:
+    lw $ra, -1($fp)
+    addi $sp, $fp, 1
+    lw $fp, 0($fp)
+    jr $ra
+programs_menu:
+    sw $ra, -1($fp)
+    addi $sp, $sp, -1
+    lw $t21, 10($zero)
+    addi $t22, $zero, 0
+    olcd $t21, $t22
+    in $t1
+    add $t23, $zero, $t1
+    sw $t23, -2($fp)
+    lw $t24, -2($fp)
+    addi $t25, $zero, 1
+    bne $t24, $t25, L44
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal rename_program
+    j L45
+L44:
+    lw $t2, -2($fp)
+    addi $t3, $zero, 2
+    bne $t2, $t3, L46
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal delete_program
+    j L47
+L46:
+    lw $t5, 4($zero)
+    lw $t6, 20($zero)
+    olcdw $t6, $t5, 0
+L47:
+L45:
+END_programs_menu:
     lw $ra, -1($fp)
     addi $sp, $fp, 1
     lw $fp, 0($fp)
     jr $ra
 main:
     addi $sp, $sp, -1
-    addi $sp, $sp, -11
-    sw $sp, -3($fp)
-    addi $t12, $zero, 0
-    sw $t12, -2($fp)
-L6:
-    lw $t13, -2($fp)
+    addi $t7, $zero, 1
+    sw $t7, 0($zero)
+    addi $t8, $zero, 2
+    sw $t8, 1($zero)
+    addi $t9, $zero, 3
+    sw $t9, 2($zero)
+    addi $t10, $zero, 4
+    sw $t10, 3($zero)
+    addi $t11, $zero, 5
+    sw $t11, 4($zero)
+    addi $t12, $zero, 6
+    sw $t12, 5($zero)
+    addi $t13, $zero, 7
+    sw $t13, 6($zero)
+    addi $t14, $zero, 8
+    sw $t14, 7($zero)
+    addi $t15, $zero, 9
+    sw $t15, 8($zero)
+    addi $t16, $zero, 10
+    sw $t16, 9($zero)
+    addi $t17, $zero, 11
+    sw $t17, 10($zero)
+    addi $t18, $zero, 12
+    sw $t18, 11($zero)
+    addi $t19, $zero, 13
+    sw $t19, 12($zero)
+    addi $t20, $zero, 14
+    sw $t20, 13($zero)
+    addi $t21, $zero, 15
+    sw $t21, 14($zero)
+    addi $t22, $zero, 16
+    sw $t22, 15($zero)
+    addi $t23, $zero, 17
+    sw $t23, 16($zero)
+    addi $t24, $zero, 18
+    sw $t24, 17($zero)
+    addi $t25, $zero, 19
+    sw $t25, 18($zero)
+    addi $t26, $zero, 20
+    sw $t26, 19($zero)
+    addi $t2, $zero, 1
+    sw $t2, 20($zero)
+    addi $t3, $zero, 2
+    sw $t3, 21($zero)
+    addi $t4, $zero, 3
+    sw $t4, 22($zero)
+    addi $t5, $zero, 4
+    sw $t5, 23($zero)
+    addi $t6, $zero, 1
+    sw $t6, 27($zero)
+    addi $t7, $zero, 2
+    sw $t7, 28($zero)
+    addi $t8, $zero, 3
+    sw $t8, 29($zero)
+    addi $t9, $zero, 4
+    sw $t9, 30($zero)
+    addi $t10, $zero, 2
+    sw $t10, 24($zero)
+    addi $t11, $zero, 4
+    sw $t11, 25($zero)
+    addi $t12, $zero, 1024
+    sw $t12, 26($zero)
+    addi $t13, $zero, 10
+    sw $t13, 31($zero)
     addi $t14, $zero, 10
-    bge $t13, $t14, L7
-    in $t15
-    lw $t16, -2($fp)
-    lw $t27, -3($fp)
-    add $t27, $t27, $t16
-    sw $t15, 0($t27)
-    lw $t17, -2($fp)
-    addi $t18, $zero, 1
-    add $t19, $t17, $t18
-    sw $t19, -2($fp)
-    j L6
-L7:
-    lw $t20, -3($fp)
-    addi $t21, $zero, 0
-    addi $t22, $zero, 10
+    sw $t14, 32($zero)
+    addi $t15, $zero, 10
+    sw $t15, 33($zero)
+    addi $t16, $zero, -1
+    sw $t16, 34($zero)
     addi $sp, $sp, -1
     sw $fp, 0($sp)
     add $fp, $sp, $zero
     addi $sp, $sp, -1
-    addi $sp, $sp, -1
-    sw $t20, 0($sp)
-    addi $sp, $sp, -1
-    sw $t21, 0($sp)
-    addi $sp, $sp, -1
-    sw $t22, 0($sp)
-    jal sort
-    addi $t24, $zero, 0
+    jal init_os
+    lw $t18, 0($zero)
+    addi $t19, $zero, 0
+    olcdw $t19, $t18, 0
+L48:
+    addi $t20, $zero, 1
+    addi $t21, $zero, 1
+    bne $t20, $t21, L49
+    lw $t22, 1($zero)
+    addi $t23, $zero, 0
+    olcd $t22, $t23
+    in $t1
+    add $t24, $zero, $t1
     sw $t24, -2($fp)
-L8:
     lw $t25, -2($fp)
-    addi $t26, $zero, 10
-    bge $t25, $t26, L9
-    lw $t1, -2($fp)
-    lw $t27, -3($fp)
-    add $t27, $t27, $t1
-    lw $t2, 0($t27)
-    out $t2
+    addi $t26, $zero, 1
+    bne $t25, $t26, L50
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal single_tasking
+    j L51
+L50:
     lw $t3, -2($fp)
-    addi $t4, $zero, 1
-    add $t5, $t3, $t4
-    sw $t5, -2($fp)
-    j L8
-L9:
-    halt $zero, $zero, 0
+    addi $t4, $zero, 2
+    bne $t3, $t4, L52
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal multi_tasking
+    j L53
+L52:
+    lw $t6, -2($fp)
+    addi $t7, $zero, 3
+    bne $t6, $t7, L54
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal programs_menu
+    j L55
+L54:
+    lw $t9, -2($fp)
+    addi $t10, $zero, 4
+    bne $t9, $t10, L56
+    lw $t11, 7($zero)
+    addi $t12, $zero, 0
+    olcdw $t12, $t11, 0
+    addi $sp, $sp, -1
+    sw $fp, 0($sp)
+    add $fp, $sp, $zero
+    addi $sp, $sp, -1
+    jal list_programs
+    j L57
+L56:
+    lw $t14, 4($zero)
+    lw $t15, 20($zero)
+    olcdw $t15, $t14, 0
+L57:
+L55:
+L53:
+L51:
+    j L48
+L49:
+    endp

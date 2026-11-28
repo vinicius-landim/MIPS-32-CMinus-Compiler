@@ -20,7 +20,7 @@ int reverse(int x){
     }
     
     reversed = reversed * sign;
-    return reversed; /*vai funcionar para número negativo?*/
+    return reversed;
 }
 
 void main(void){
