@@ -75,13 +75,13 @@ void emitAsmLabel(char *label) {
 
 int getPhysicalReg(int virtual_reg) {
     if (virtual_reg <= 0) return 0; // Fallback
-    return ((virtual_reg - 1) % 26) + 1; 
+    return ((virtual_reg - 1) % 25) + 2; 
 }
 
 static void freeReg(Operand op){
     if(op.kind == OPND_TEMP){
         int regPhys = getPhysicalReg(op.content.reg_id);
-        if (regPhys >= 1 && regPhys <= 26) 
+        if (regPhys >= 2 && regPhys <= 26)
             regInUse[regPhys] = 0;
     }
 }
@@ -89,7 +89,7 @@ static void freeReg(Operand op){
 static void markReg(Operand op){
     if(op.kind == OPND_TEMP){
         int regPhys = getPhysicalReg(op.content.reg_id);
-        if (regPhys >= 1 && regPhys <= 26) 
+        if (regPhys >= 2 && regPhys <= 26)
             regInUse[regPhys] = 1;
     }
 }
@@ -108,11 +108,11 @@ static void updateRegsInUse(Quad *curr){
             freeReg(curr->arg3);
             break;
         case OP_BEQ: case OP_BNE: case OP_BLT: case OP_BGT: case OP_BLE: case OP_BGE:
-        case OP_LCDOUT: case OP_LCDOUTW: case OP_SAVEINST:
-            freeReg(curr->arg1); //rs de comparação
-            freeReg(curr->arg2); //rt de comparação
+        case OP_LCDOUT: case OP_LCDOUTW: case OP_SAVEINST: case OP_MEMWRITE:
+            freeReg(curr->arg1);
+            freeReg(curr->arg2);
             break;
-        case OP_STOREVAR: case OP_OUT:
+        case OP_STOREVAR: case OP_OUT: case OP_SYSOUT: case OP_MEMREAD:
             freeReg(curr->arg2);
             break;
         case OP_STOREARR:
@@ -120,7 +120,7 @@ static void updateRegsInUse(Quad *curr){
             freeReg(curr->arg3); //indice
             break;
         case OP_PARAM: case OP_RETURN: case OP_SETBASE: case OP_SETQUANTUM: case OP_EPCWRITE:
-            freeReg(curr->arg1); 
+            freeReg(curr->arg1);
             break;
         default: break;
     }
@@ -129,8 +129,9 @@ static void updateRegsInUse(Quad *curr){
     switch(curr->op) {
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
         case OP_LOADVAR: case OP_LOADARR: case OP_LOADIMM:
-        case OP_IN: case OP_EXCPREAD: case OP_EPCREAD:
-        case OP_HDREAD:
+        case OP_IN: case OP_SYSIN:
+        case OP_EXCPREAD: case OP_EPCREAD:
+        case OP_HDREAD: case OP_MEMREAD:
             markReg(curr->arg1);
             break;
         case OP_CALL: {
@@ -140,7 +141,7 @@ static void updateRegsInUse(Quad *curr){
             }
             break;
         }
-        default: 
+        default:
             break;
     }
 }
@@ -159,15 +160,16 @@ void generateAssembly(Quad *headGCI){
     currentAsm = NULL;
     pendingParamCount = 0;
     char current_func_name[256] = "";
-
+    
     // registradores especiais MIPS
     int zero = 0;
+    int inout = 1;
     int temp = 27;
     int ret = 28;
     int sp = 29;
     int fp = 30;
     int ra = 31;
-
+   
     emitAsmI(ASM_ADDI, zero, sp, RAM_SIZE-32);
     emitAsmI(ASM_ADDI, zero, fp, RAM_SIZE-32);
     emitAsmI(ASM_ADDI, sp, sp, -1);
@@ -470,6 +472,18 @@ void generateAssembly(Quad *headGCI){
                 emitAsmI(ASM_OUT, rs_src, zero, 0);
                 break;
             }
+            case OP_SYSIN: {
+                int rt_dest = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_SYSIN, zero, zero, 0);
+                emitAsmR(ASM_ADD, inout, zero, rt_dest, 0); //voltar do SO inserindo no registrador solicitado
+                break;
+            }
+            case OP_SYSOUT: {
+                int rs_src = getPhysicalReg(curr->arg2.content.reg_id);
+                emitAsmR(ASM_ADD, zero, rs_src, inout, 0); //copiar valor de saída para o $io
+                emitAsmI(ASM_SYSOUT, zero, zero, 0);
+                break;
+            }
             case OP_HALT: {
                 emitAsmI(ASM_HALT, zero, zero, 0);
                 break;
@@ -548,6 +562,18 @@ void generateAssembly(Quad *headGCI){
                 emitAsmI(ASM_MFSR, zero, rt, SYSREG_ADDR_EXCP_PC);
                 break;
             }
+            case OP_MEMREAD: {
+                int rs = getPhysicalReg(curr->arg2.content.reg_id);
+                int rt = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_LW, rs, rt, 0);
+                break;
+            }
+            case OP_MEMWRITE: {
+                int rs = getPhysicalReg(curr->arg2.content.reg_id);
+                int rt = getPhysicalReg(curr->arg1.content.reg_id);
+                emitAsmI(ASM_SW, rs, rt, 0);
+                break;
+            }
             default: break;
         }
         updateRegsInUse(curr);
@@ -576,6 +602,8 @@ static const char* asmOpToString(AsmOp op){
         case ASM_HALT:  return "halt";
         case ASM_IN:    return "in";
         case ASM_OUT:   return "out";
+        case ASM_SYSIN: return "sysin";
+        case ASM_SYSOUT:return "sysout";
         case ASM_HDR:   return "hdr";
         case ASM_HDA:   return "hda";
         case ASM_HDW:   return "hdw";
@@ -593,7 +621,7 @@ static const char* asmOpToString(AsmOp op){
 static const char* printReg(int reg_id){
     static const char* reg_names[32] = {
         "$zero",
-        "$t1", "$t2", "$t3", "$t4", "$t5", "$t6", "$t7", "$t8", "$t9", "$t10", "$t11", "$t12", "$t13", "$t14", "$t15", "$t16", "$t17", "$t18", "$t19", "$t20", "$t21", "$t22", "$t23", "$t24", "$t25", "$t26", "$tmp", "$ret",
+        "$io", "$t2", "$t3", "$t4", "$t5", "$t6", "$t7", "$t8", "$t9", "$t10", "$t11", "$t12", "$t13", "$t14", "$t15", "$t16", "$t17", "$t18", "$t19", "$t20", "$t21", "$t22", "$t23", "$t24", "$t25", "$t26", "$tmp", "$ret",
         "$sp", // $sp = $29
         "$fp", // $fp = #30
         "$ra"  // $ra = $31
@@ -651,14 +679,8 @@ void printAssembly(FILE *listing){
                     else if (curr->op == ASM_MFSR){
                         fprintf(listing, "%s %s, %d\n", opName, printReg(curr->type.i.rt), curr->type.i.imm);
                     }
-                    else if (curr->op == ASM_HALT) {
-                        fprintf(listing, "halt\n");
-                    }
-                    else if (curr->op == ASM_RUNP){
-                        fprintf(listing, "runp\n");
-                    }
-                    else if (curr->op == ASM_ENDP){
-                        fprintf(listing, "endp\n");
+                    else if (curr->op == ASM_HALT || curr->op == ASM_RUNP || curr->op == ASM_ENDP || curr->op == ASM_SYSIN || curr->op == ASM_SYSOUT) {
+                        fprintf(listing, "%s\n", opName);
                     }
                     else {
                         // imediato: op rt, rs, imm (Ex: addi $1, $0, 5)

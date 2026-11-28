@@ -35,6 +35,8 @@
 #define OPCODE_HDA    0b011011
 #define OPCODE_HDW    0b011100
 #define OPCODE_MFSR   0b011101
+#define OPCODE_SYSIN  0b011110
+#define OPCODE_SYSOUT 0b011111
 
 
 //tipo J
@@ -226,6 +228,16 @@ static void generateMachineCode(AsmInstr *head, FILE *out) {
                     }
                     case ASM_MFSR: {
                         opcode = OPCODE_MFSR;
+                        imm = curr->type.i.imm & 0xFFFF;
+                        break;
+                    }
+                    case ASM_SYSIN: {
+                        opcode = OPCODE_SYSIN;
+                        imm = curr->type.i.imm & 0xFFFF;
+                        break;
+                    }
+                    case ASM_SYSOUT: {
+                        opcode = OPCODE_SYSOUT;
                         imm = curr->type.i.imm & 0xFFFF;
                         break;
                     }
