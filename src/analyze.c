@@ -1,6 +1,7 @@
 #include "globals.h"
 #include "symtab.h"
 #include "util.h"
+#include "parser.tab.h"
 
 static int location = 0; 
 static int blockCounter = 0;
@@ -266,11 +267,18 @@ static void checkNode(TreeNode *t) {
     switch (t->nodeKind) {
         case ExpK:
             switch (t->kind.exp) {
-                case OpK: {
+                                case OpK: {
                     if(t->child[1] != NULL && (t->child[0]->type != Integer || t->child[1]->type != Integer)) {
                         fprintf(stderr, "ERRO SEMANTICO: Operandos de '%s' devem ser do tipo 'int' - LINHA: %d\n",  opStr(t->attr.op), t->lineNo);
                     } else if(t->child[1] == NULL && t->child[0]->type != Integer) {
                         fprintf(stderr, "ERRO SEMANTICO: Operando unario deve ser do tipo 'int' - LINHA: %d\n", t->lineNo);
+                    }
+
+                    //deslocamento: o hardware so desloca por constante (campo shamt da instrucao)
+                    if(t->attr.op == SHL || t->attr.op == SHR) {
+                        if(t->child[1]->kind.exp != ConstK || t->child[1]->attr.val < 0 || t->child[1]->attr.val > 31) {
+                            fprintf(stderr, "ERRO SEMANTICO: A quantidade de '%s' deve ser uma constante entre 0 e 31 - LINHA: %d\n", opStr(t->attr.op), t->lineNo);
+                        }
                     }
                     
                     t->type = Integer; // resultado int

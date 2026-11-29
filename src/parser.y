@@ -5,6 +5,7 @@
 #include "globals.h"
 #include "util.h"
 
+
 extern FILE *yyin;
 extern int lineNo;
 extern int yylex(void); // Chamada do scanner
@@ -30,7 +31,7 @@ TreeNode *AST = NULL;
 %token IF ELSE INT RETURN VOID WHILE
 
 //Símbolos Especiais
-%token SOMA SUB MUL DIV
+%token SOMA SUB MUL DIV SHL SHR
 %token MENOR MENOR_IGUAL MAIOR MAIOR_IGUAL IGUAL_IGUAL DIFERENTE
 %token ATRIBUICAO PONTO_VIRGULA VIRGULA
 %token ABRE_PARENTESE FECHA_PARENTESE
@@ -40,13 +41,13 @@ TreeNode *AST = NULL;
 %token ERROR
 
 // Declaração de tipos para não-terminais (tipagem de retorno $$)
-%type <val> relacional soma mult
+%type <val> relacional deslocamento soma mult
 %type <type> tipo_especificador
 %type <tree> programa declaracao_lista declaracao var_declaracao
 %type <tree> fun_declaracao params param_lista param
 %type <tree> composto_decl local_declaracoes statement_lista statement
 %type <tree> expressao_decl selecao_decl iteracao_decl retorno_decl
-%type <tree> expressao var simples_expressao soma_expressao termo fator
+%type <tree> expressao var simples_expressao desloc_expressao soma_expressao termo fator
 %type <tree> ativacao args arg_lista
 
 %right ELSE // Solução Dangling Else
@@ -314,16 +315,33 @@ var:
     }
 ;
 
-//20. simples-expressão -> soma-expressão relacional soma-expressão | soma-expressão 
+//20. simples-expressão -> desloc-expressão relacional desloc-expressão | desloc-expressão 
 simples_expressao: 
-      soma_expressao relacional soma_expressao {
+      desloc_expressao relacional desloc_expressao {
             //Operação lógica/relacional (i.e: a < b, x==5)
             $$ = newExpNode(OpK);
             $$->attr.op = $2;
             $$->child[0] = $1;
             $$->child[1] = $3;
       }
+    | desloc_expressao {$$ = $1;}
+;
+
+//20a. desloc-expressão -> desloc-expressão deslocamento soma-expressão | soma-expressão
+desloc_expressao:
+      desloc_expressao deslocamento soma_expressao {
+            $$ = newExpNode(OpK);
+            $$->attr.op = $2;
+            $$->child[0] = $1; //valor a deslocar
+            $$->child[1] = $3; //quantidade (deve ser constante)
+      }
     | soma_expressao {$$ = $1;}
+;
+
+//20b. deslocamento -> << | >>
+deslocamento:
+      SHL {$$ = SHL;}
+    | SHR {$$ = SHR;}
 ;
 
 //21. relacional -> <= | < | > | >= | == | != 

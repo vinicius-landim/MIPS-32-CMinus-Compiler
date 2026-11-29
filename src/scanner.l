@@ -41,6 +41,8 @@ ESPACO  [ \t\r]+
 "<"             { return MENOR; }
 ">="            { return MAIOR_IGUAL; }
 ">"             { return MAIOR; }
+"<<"            { return SHL; }
+">>"            { return SHR; }
 "=="            { return IGUAL_IGUAL; }
 "!="            { return DIFERENTE; }
 "="             { return ATRIBUICAO; }

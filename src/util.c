@@ -71,6 +71,8 @@ const char* opStr(TokenType op) {
         case MAIOR_IGUAL: return ">=";
         case IGUAL_IGUAL: return "==";
         case DIFERENTE:   return "!=";
+        case SHL:         return "<<";
+        case SHR:         return ">>";
         default:          return "?";
     }
 }

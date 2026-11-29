@@ -112,7 +112,7 @@ static void updateRegsInUse(Quad *curr){
             freeReg(curr->arg1);
             freeReg(curr->arg2);
             break;
-        case OP_STOREVAR: case OP_OUT: case OP_SYSOUT: case OP_MEMREAD:
+        case OP_STOREVAR: case OP_OUT: case OP_SYSOUT: case OP_MEMREAD: case OP_SLL: case OP_SRL:
             freeReg(curr->arg2);
             break;
         case OP_STOREARR:
@@ -127,7 +127,7 @@ static void updateRegsInUse(Quad *curr){
 
     //marcar registradores com resultados
     switch(curr->op) {
-        case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
+        case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV: case OP_SLL: case OP_SRL:
         case OP_LOADVAR: case OP_LOADARR: case OP_LOADIMM:
         case OP_IN: case OP_SYSIN:
         case OP_EXCPREAD: case OP_EPCREAD:
@@ -417,6 +417,20 @@ void generateAssembly(Quad *headGCI){
                 emitAsmR(ASM_DIV, rs, rt, rd, 0); 
                 break;
             }
+            case OP_SLL: {
+                int rd = getPhysicalReg(curr->arg1.content.reg_id);
+                int rt = getPhysicalReg(curr->arg2.content.reg_id);
+                int shamt = curr->arg3.content.imm;
+                emitAsmR(ASM_SLL, zero, rt, rd, shamt);
+                break;
+            }
+            case OP_SRL: {
+                int rd = getPhysicalReg(curr->arg1.content.reg_id);
+                int rt = getPhysicalReg(curr->arg2.content.reg_id);
+                int shamt = curr->arg3.content.imm;
+                emitAsmR(ASM_SRL, zero, rt, rd, shamt);
+                break;
+            }
             case OP_JUMP: {
                 // j target
                 emitAsmJ(ASM_J, curr->arg1.content.label_name);
@@ -587,6 +601,8 @@ static const char* asmOpToString(AsmOp op){
         case ASM_SUB:   return "sub";
         case ASM_MUL:   return "mul";
         case ASM_DIV:   return "div";
+        case ASM_SLL:   return "sll";
+        case ASM_SRL:   return "srl";
         case ASM_ADDI:  return "addi";
         case ASM_LW:    return "lw";
         case ASM_SW:    return "sw";
@@ -649,7 +665,12 @@ void printAssembly(FILE *listing){
                 case FORMAT_R:{
                     if (curr->op == ASM_JR) {
                         fprintf(listing, "%s %s\n", opName, printReg(curr->type.r.rs));
-                    } else {
+                    }
+                    else if (curr->op == ASM_SLL || curr->op == ASM_SRL) {
+                        // op rd, rt, shamt
+                        fprintf(listing, "%s %s, %s, %d\n", opName, printReg(curr->type.r.rd), printReg(curr->type.r.rt), curr->type.r.shamt);
+                    }
+                    else {
                         // op rd, rs, rt
                         fprintf(listing, "%s %s, %s, %s\n", opName, printReg(curr->type.r.rd), printReg(curr->type.r.rs), printReg(curr->type.r.rt));
                     }

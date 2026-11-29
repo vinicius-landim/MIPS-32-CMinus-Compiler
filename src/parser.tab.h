@@ -66,22 +66,24 @@ extern int yydebug;
     SUB = 267,                     /* SUB  */
     MUL = 268,                     /* MUL  */
     DIV = 269,                     /* DIV  */
-    MENOR = 270,                   /* MENOR  */
-    MENOR_IGUAL = 271,             /* MENOR_IGUAL  */
-    MAIOR = 272,                   /* MAIOR  */
-    MAIOR_IGUAL = 273,             /* MAIOR_IGUAL  */
-    IGUAL_IGUAL = 274,             /* IGUAL_IGUAL  */
-    DIFERENTE = 275,               /* DIFERENTE  */
-    ATRIBUICAO = 276,              /* ATRIBUICAO  */
-    PONTO_VIRGULA = 277,           /* PONTO_VIRGULA  */
-    VIRGULA = 278,                 /* VIRGULA  */
-    ABRE_PARENTESE = 279,          /* ABRE_PARENTESE  */
-    FECHA_PARENTESE = 280,         /* FECHA_PARENTESE  */
-    ABRE_COLCHETE = 281,           /* ABRE_COLCHETE  */
-    FECHA_COLCHETE = 282,          /* FECHA_COLCHETE  */
-    ABRE_CHAVE = 283,              /* ABRE_CHAVE  */
-    FECHA_CHAVE = 284,             /* FECHA_CHAVE  */
-    ERROR = 285                    /* ERROR  */
+    SHL = 270,                     /* SHL  */
+    SHR = 271,                     /* SHR  */
+    MENOR = 272,                   /* MENOR  */
+    MENOR_IGUAL = 273,             /* MENOR_IGUAL  */
+    MAIOR = 274,                   /* MAIOR  */
+    MAIOR_IGUAL = 275,             /* MAIOR_IGUAL  */
+    IGUAL_IGUAL = 276,             /* IGUAL_IGUAL  */
+    DIFERENTE = 277,               /* DIFERENTE  */
+    ATRIBUICAO = 278,              /* ATRIBUICAO  */
+    PONTO_VIRGULA = 279,           /* PONTO_VIRGULA  */
+    VIRGULA = 280,                 /* VIRGULA  */
+    ABRE_PARENTESE = 281,          /* ABRE_PARENTESE  */
+    FECHA_PARENTESE = 282,         /* FECHA_PARENTESE  */
+    ABRE_COLCHETE = 283,           /* ABRE_COLCHETE  */
+    FECHA_COLCHETE = 284,          /* FECHA_COLCHETE  */
+    ABRE_CHAVE = 285,              /* ABRE_CHAVE  */
+    FECHA_CHAVE = 286,             /* FECHA_CHAVE  */
+    ERROR = 287                    /* ERROR  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -90,14 +92,14 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 18 "parser.y"
+#line 19 "parser.y"
 
     TreeNode *tree;
     int val;
     char *name;
     ExpType type;
 
-#line 101 "parser.tab.h"
+#line 103 "parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

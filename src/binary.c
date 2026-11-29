@@ -12,6 +12,8 @@
 #define FUNCT_MUL     0b000010
 #define FUNCT_DIV     0b000011
 #define FUNCT_JR      0b001000
+#define FUNCT_SLL     0b001001
+#define FUNCT_SRL     0b001010
 
 //tipo I
 #define OPCODE_ADDI   0b000001
@@ -132,6 +134,16 @@ static void generateMachineCode(AsmInstr *head, FILE *out) {
                     case ASM_DIV:{
                         opcode = OPCODE_R_TYPE;
                         funct = FUNCT_DIV;
+                        break;
+                    }
+                    case ASM_SLL:{
+                        opcode = OPCODE_R_TYPE;
+                        funct = FUNCT_SLL;
+                        break;
+                    }
+                    case ASM_SRL:{
+                        opcode = OPCODE_R_TYPE;
+                        funct = FUNCT_SRL;
                         break;
                     }
                     case ASM_JR:{

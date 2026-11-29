@@ -17,7 +17,7 @@ typedef enum {
 } OpndKind;
 
 typedef enum {
-    OP_ADD, OP_SUB, OP_MUL, OP_DIV, 
+    OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_SLL, OP_SRL,
     OP_ASSIGN, 
     OP_JUMP,
     OP_BEQ, OP_BNE, OP_BLT, OP_BGT, OP_BLE, OP_BGE,

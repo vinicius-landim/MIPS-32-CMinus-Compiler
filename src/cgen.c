@@ -78,6 +78,8 @@ OpKind opTokenToOpKind(TokenType op){
         case SUB:          return OP_SUB;
         case MUL:          return OP_MUL;
         case DIV:          return OP_DIV;
+        case SHL:          return OP_SLL;
+        case SHR:          return OP_SRL;
         default:
             fprintf(stderr, "Erro GCI: Operador inválido encontrado");
             exit(1);
@@ -90,6 +92,8 @@ static const char* opKindToString(OpKind op){
         case OP_SUB:         return "SUB";
         case OP_MUL:         return "MUL";
         case OP_DIV:         return "DIV";
+        case OP_SLL:         return "SLL";
+        case OP_SRL:         return "SRL";
         case OP_ASSIGN:      return "ASSIGN";
         case OP_JUMP:        return "JUMP";
         case OP_BEQ:         return "BEQ";
@@ -194,7 +198,13 @@ static Operand genExp(TreeNode *t){
             }
             case OpK:{
                 Operand resultTemp = newTemp();
-                if(t->child[1] != NULL){
+                if(t->attr.op == SHL || t->attr.op == SHR){
+                    //(SLL/SRL, $t_a, $t_b, quantidade)
+                    Operand arg1 = genExp(t->child[0]);
+                    Operand argShamt = numOperand(t->child[1]->attr.val);
+                    emitQuad(opTokenToOpKind(t->attr.op), resultTemp, arg1, argShamt);
+                }                                                                     
+                else if(t->child[1] != NULL){
                     Operand arg1 = genExp(t->child[0]);
                     Operand arg2 = genExp(t->child[1]);
                     //(OP, $t_a, $t_b, $t_c)
