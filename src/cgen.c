@@ -119,6 +119,8 @@ static const char* opKindToString(OpKind op){
         case OP_RETURN:      return "RETURN";
         case OP_IN:          return "INPUT";
         case OP_OUT:         return "OUTPUT";
+        case OP_SYSIN:       return "SYSIN";
+        case OP_SYSOUT:      return "SYSOUT";
         case OP_HALT:        return "HALT";
         case OP_HDREAD:      return "HDREAD";
         case OP_HDWRITE:     return "HDWRITE";
