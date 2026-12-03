@@ -8,7 +8,7 @@ int LCD_PROC_FINISHED;
 int LCD_LIST_BEGIN;
 int LCD_LIST_PROGRAM;
 int LCD_LIST_END;
-int LCD_PROCS_MENU;
+int LCD_PROGS_MENU;
 int LCD_RENAME_NEWNAME;
 int LCD_RENAME_SUCCESS;
 int LCD_DELETE_SUCCESS;
@@ -18,15 +18,27 @@ int LCD_MTASK_END;
 int LCD_MTASK_SELECT_PROC;
 int LCD_KERNEL_INPUT;
 int LCD_KERNEL_OUTPUT;
+int LCD_CREATE_ID;
+int LCD_CREATE_SIZE;
+int LCD_CREATE_HIGH;
+int LCD_CREATE_LOW;
+int LCD_CREATE_SUCCESS;
+int LCD_DELETE_CONFIRM;
+int LCD_DELETE_CANCEL;
 
 int ERR_INVALID_OPTION;
 int ERR_PROG_NOT_FOUND;
 int ERR_ID_IN_USE;
 int ERR_INVALID_COUNT;
+int ERR_HD_FULL;
+int ERR_INVALID_SIZE;
+int ERR_INVALID_INST;
 
 int FILE_TABLE_TRACK;
 int FILE_ENTRY_SIZE;
 int USER_PROC_BASE;
+int MAX_PROG_SIZE;
+int ENDP_INST;
 
 int INTRP_ENDPROG;
 int INTRP_QUANTUM;
@@ -38,10 +50,10 @@ int MAX_PROCS;
 int QUANTUM;
 int NO_SLOT;
 
-int progs_id[10];
-int progs_track[10];
-int progs_size[10];
-int progs_hdstatus[10];
+int progs_id[15];
+int progs_track[15];
+int progs_size[15];
+int progs_hdstatus[15];
 
 int bcp_epc[10];
 int bcp_base[10];
@@ -95,6 +107,18 @@ int find_program_slot(int prog_id){
     return NO_SLOT;
 }
 
+int find_free_slot(void){
+    int i;
+    i = 0;
+    while(i < MAX_PROGRAMS){
+        if(progs_hdstatus[i] == 0){
+            return i;
+        }
+        i = i + 1;
+    }
+    return NO_SLOT;
+}
+
 void load_program(int prog_slot){
     int i;
     int inst;
@@ -125,12 +149,12 @@ void interruption_handler(int intrp_id, int proc_id){
     else if(intrp_id == INTRP_OUT){
         bcp_epc[proc_id] = epc_read();
         out_val = mem_read(bcp_base[proc_id] + 1023); /*posição do $1, reservado para io*/
-        lcd_display(LCD_KERNEL_OUTPUT, proc_id);
+        lcd_display(LCD_KERNEL_OUTPUT, proc_id + 1);
         output(out_val);
     }
     else if(intrp_id == INTRP_IN){
         bcp_epc[proc_id] = epc_read();
-        lcd_display(LCD_KERNEL_INPUT, proc_id);
+        lcd_display(LCD_KERNEL_INPUT, proc_id + 1);
         in_val = input();
         mem_write(in_val, bcp_base[proc_id] + 1023);
     }
@@ -166,7 +190,7 @@ void scheduler(void){
     while(active_procs > 0){
         curr_prog = proc_queue[proc_id];
         load_program(curr_prog);
-        lcd_display(LCD_PROC_RUNNING, proc_id);
+        lcd_display(LCD_PROC_RUNNING, proc_id + 1);
 
         epc_write(bcp_epc[proc_id]);
         save_context();
@@ -209,13 +233,11 @@ void single_tasking(void){
         lcd_display_wait(LCD_ERROR, ERR_PROG_NOT_FOUND);
     }
     else{
-        lcd_display(LCD_PROC_RUNNING, prog_id);
         setquantum(0);
         exec_process(prog_slot);
         lcd_display_wait(LCD_PROC_FINISHED, prog_id);
     }
 }
-
 
 void multi_tasking(void){
     int prog_id;
@@ -233,7 +255,7 @@ void multi_tasking(void){
     }
     else{
         while(proc_id < num_procs){
-            lcd_display(LCD_MTASK_SELECT_PROC, proc_id);
+            lcd_display(LCD_MTASK_SELECT_PROC, proc_id + 1);
             prog_id = input();
             proc_program = find_program_slot(prog_id);
             
@@ -302,6 +324,7 @@ void rename_program(void){
 void delete_program(void){
     int prog_id;
     int prog_slot;
+    int confirm;
 
     lcd_display(LCD_SELECT_PROG, 0);
     prog_id = input();
@@ -311,16 +334,98 @@ void delete_program(void){
         lcd_display_wait(LCD_ERROR, ERR_PROG_NOT_FOUND);
     }
     else{
-        hd_write(0, FILE_TABLE_TRACK, prog_slot*FILE_ENTRY_SIZE + 3);
-        progs_hdstatus[prog_slot] = 0;
-        lcd_display_wait(LCD_DELETE_SUCCESS, prog_id);
+        lcd_display(LCD_DELETE_CONFIRM, prog_id);
+        confirm = input();
+        if(confirm == 1){
+            hd_write(0, FILE_TABLE_TRACK, prog_slot*FILE_ENTRY_SIZE + 3);
+            progs_hdstatus[prog_slot] = 0;
+            lcd_display_wait(LCD_DELETE_SUCCESS, prog_id);
+        }
+        else{
+            lcd_display_wait(LCD_DELETE_CANCEL, prog_id);
+        }
     }
+}
+
+void create_program(void){
+    int prog_id;
+    int prog_slot;
+    int track;
+    int size;
+    int high;
+    int low;
+    int base;
+    int i;
+
+    lcd_display(LCD_CREATE_ID, 0);
+    prog_id = input();
+
+    if(find_program_slot(prog_id) != NO_SLOT){
+        lcd_display_wait(LCD_ERROR, ERR_ID_IN_USE);
+        return;
+    }
+
+    prog_slot = find_free_slot();
+    if(prog_slot == NO_SLOT){
+        lcd_display_wait(LCD_ERROR, ERR_HD_FULL);
+        return;
+    }
+
+    lcd_display(LCD_CREATE_SIZE, 0);
+    size = input();
+
+    if(size < 1){
+        lcd_display_wait(LCD_ERROR, ERR_INVALID_SIZE);
+        return;
+    }
+    if(size > MAX_PROG_SIZE - 1){
+        lcd_display_wait(LCD_ERROR, ERR_INVALID_SIZE);
+        return;
+    }
+
+    track = prog_slot + 3; /*posicao 3 do HD é a posicao inicial dos codigos de programas*/
+
+    i = 0;
+    while(i < size){
+        lcd_display(LCD_CREATE_HIGH, i + 1);
+        high = input();
+        lcd_display(LCD_CREATE_LOW, i + 1);
+        low = input();
+
+        if(high < 0){
+            lcd_display_wait(LCD_ERROR, ERR_INVALID_INST);
+            return;
+        }
+        if(low < 0){
+            lcd_display_wait(LCD_ERROR, ERR_INVALID_INST);
+            return;
+        }
+
+        hd_write((high << 16) + low, track, i);
+        i = i + 1;
+    }
+
+    hd_write(ENDP_INST, track, size); /*endp de seguranca apos a ultima instrucao*/  
+
+    /*atualizar tabela de arquivos ao final*/
+    base = prog_slot * FILE_ENTRY_SIZE;
+    hd_write(prog_id, FILE_TABLE_TRACK, base);
+    hd_write(track, FILE_TABLE_TRACK, base + 1);
+    hd_write(size + 1, FILE_TABLE_TRACK, base + 2);
+    hd_write(1, FILE_TABLE_TRACK, base + 3);
+
+    progs_id[prog_slot] = prog_id;
+    progs_track[prog_slot] = track;
+    progs_size[prog_slot] = size + 1;
+    progs_hdstatus[prog_slot] = 1;
+
+    lcd_display_wait(LCD_CREATE_SUCCESS, prog_id);
 }
 
 void programs_menu(void){
     int option;
 
-    lcd_display(LCD_PROCS_MENU, 0);
+    lcd_display(LCD_PROGS_MENU, 0);
     option = input();
 
     if(option == 1){
@@ -328,6 +433,9 @@ void programs_menu(void){
     }
     else if(option == 2){
         delete_program();
+    }
+    else if(option == 3){
+        create_program();
     }
     else{
         lcd_display_wait(LCD_ERROR, ERR_INVALID_OPTION);
@@ -340,7 +448,7 @@ void main(void){
     LCD_MULTI_TASKING = 4; LCD_ERROR = 5; LCD_SELECT_PROG = 6;
     LCD_PROC_FINISHED = 7;
     LCD_LIST_BEGIN = 8; LCD_LIST_PROGRAM = 9; LCD_LIST_END = 10;
-    LCD_PROCS_MENU = 11;
+    LCD_PROGS_MENU = 11;
     LCD_RENAME_NEWNAME = 12; LCD_RENAME_SUCCESS = 13;
     LCD_DELETE_SUCCESS = 14;
     LCD_NUM_PROCS = 15;
@@ -349,16 +457,22 @@ void main(void){
     LCD_MTASK_SELECT_PROC = 18;
     LCD_KERNEL_INPUT = 19;
     LCD_KERNEL_OUTPUT = 20;
+    LCD_CREATE_ID = 35; LCD_CREATE_SIZE = 36; LCD_CREATE_HIGH = 37;
+    LCD_CREATE_LOW = 38; LCD_CREATE_SUCCESS = 39;
+    LCD_DELETE_CONFIRM = 40; LCD_DELETE_CANCEL = 41;
     
     ERR_INVALID_OPTION = 1; ERR_PROG_NOT_FOUND = 2; ERR_ID_IN_USE = 3;
-    ERR_INVALID_COUNT = 4;
+    ERR_INVALID_COUNT = 4; ERR_HD_FULL = 5;
+    ERR_INVALID_SIZE = 6; ERR_INVALID_INST = 7;
 
     INTRP_ENDPROG = 1; INTRP_QUANTUM = 2; INTRP_OUT = 3; INTRP_IN = 4;
 
     FILE_TABLE_TRACK = 2;
     FILE_ENTRY_SIZE = 4;
     USER_PROC_BASE = 2048;
-    MAX_PROGRAMS = 10;
+    MAX_PROG_SIZE = 1024;
+    ENDP_INST = 24576 << 16; /*0x6000 << 16 = 011000_00000_00000_00000_00000000000000 (endp)*/
+    MAX_PROGRAMS = 15;
     MAX_PROCS = 10;
     QUANTUM = 20;
     NO_SLOT = -1;
